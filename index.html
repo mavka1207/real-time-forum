@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" class="desktop-view not-mobile-device text-size-normal anon">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Forum - A home for the Real-Time Forum </title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="forum.js"></script>
+</head>
+<body>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="logo">💬 Real-Time Forum</div>
+        <div class="auth-buttons">
+            <button id="signup-btn">Sign Up</button>
+            <button id="login-btn">Log In</button>
+        </div>
+    </header>
+
+    <!-- Top Navigation Tabs --> 
+    <nav class="tabs"> 
+        <span class="tab active">Categories</span>
+        <span class="tab">Test0</span>
+        <span class="tab">Test1</span>
+    </nav>
+    
+    <!-- Auth Section -->
+    <section id="auth-section">
+        <div class="form" id="login-form">
+            <h2>Login</h2>
+            <input type="text" id="login-identifier" placeholder="Email or Nickname"/>
+            <input type="password" id="login-password" placeholder="Password"/>
+            <button id="login-btn">Login</button>
+            <p>Don't have an account? <span id="show-register">Register here</span></p>
+        </div>
+
+        <div class="form" id="register-form" class="hidden">
+            <h2>Register</h2>
+            <input type="text" id="reg-nickname" placeholder="Nickname" />
+            <input type="number" id="reg-age" placeholder="Age" />
+            <select id="reg-gender">
+                <option value="">Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+            <input type="text" id="reg-firstname" placeholder="First Name" />
+            <input type="text" id="reg-lastname" placeholder="Last Name" />
+            <input type="email" id="reg-email" placeholder="Email" />
+            <input type="password" id="reg-password" placeholder="Password" />
+            <button id="register-btn">Register</button>
+            <p>Already registered? <span id="show-login">Login here</span></p>
+        </div>
+    </section>
+
+    <!-- Forum Layout -->
+    <section id="forum-section" class="hidden">
+    <div class="forum-container">
+        <!-- Category Column -->
+        <div class="category-column">
+        <div class="category-card">
+            <div class="category-header">
+            <span class="category-icon">📖</span>
+            <div>
+                <h3>Get Started</h3>
+                <p>New to the forum? Here's what you need to know.</p>
+            </div>
+        </div>
+        <div class="tags">
+            <span class="tag gray">Tips</span>
+            <span class="tag gray">Guidelines</span>
+        </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-header">
+            <span class="category-icon">📰</span>
+            <div>
+                <h3>Newsroom</h3>
+                <p>Announcements, sneak previews, and news updates.</p>
+            </div>
+        </div>
+        <div class="tags">
+            <span class="tag violet">News</span>
+            <span class="tag blue">Updates</span>
+        </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-header">
+            <span class="category-icon">💡</span>
+            <div>
+                <h3>Share Knowledge</h3>
+                <p>Ask questions, share skills, or help others.</p>
+            </div>
+        </div>
+        <div class="tags">
+            <span class="tag green">Q&A</span>
+            <span class="tag green">Tips</span>
+        </div>
+        </div>
+    </div>
+    <!-- Latest Topics Sidebar -->
+    <aside class="latest-topics">
+        <h4>Latest Topics</h4>
+        <ul>
+            <li>📌 Welcome to the Real-Time Forum</li>
+            <li>🚀 New Features Released!</li>
+            <li>🤔 How to use Private Chat?</li>
+        </ul>
+    </aside>
+    </div>
+</section>
+</body>
+</html>
+
