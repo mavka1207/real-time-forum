@@ -93,6 +93,18 @@ body {
     cursor: pointer;
     font-weight: 500;
   }
+
+  .modal-content textarea {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    font-size: 1rem;
+    min-height: 150px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+  }
   /* ===== Forum Layout ===== */
 .forum-container {
     display: flex;
@@ -157,17 +169,56 @@ body {
   }
   
   .comment-button {
-    margin-top: 10px;
+    margin-top: 0;
+  }
+  
+  .post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+  }
+  
+  .tags {
     display: flex;
     gap: 8px;
   }
   
-  .comment-button {
+  .tag {
     padding: 4px 10px;
-    font-size: 0.75rem;
-    border-radius: 12px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  
+  .tag.blue {
+    background-color: #e6f7ff;
+    color: #1890ff;
+  }
+  
+  .tag.green {
+    background-color: #e6fffa;
+    color: #13c2c2;
+  }
+  
+  .tag.violet {
+    background-color: #f5e8ff;
+    color: #722ed1;
+  }
+  
+  .comment-button button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #f08c5a;
     color: white;
-    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .comment-button button:hover {
+    background-color: #dd7745;
   }
   
   
@@ -211,4 +262,327 @@ body {
       width: 100%;
     }
   }
+
+.create-post-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.create-post-btn {
+    padding: 10px 16px;
+    background-color: #f08c5a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.create-post-btn:hover {
+    background-color: #dd7745;
+}
+
+/* Добавляем стиль для отдельно стоящего контейнера кнопки */
+.create-post-container.standalone {
+    background-color: #fff;
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+/* Новый стиль для выравнивания кнопки по левому краю */
+.create-post-container.left-aligned {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+}
+
+/* Стили для контейнера комментариев */
+.comments-container {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    padding: 10px;
+}
+
+/* Стили для отдельного комментария */
+.comment {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.comment:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+}
+
+.comment-author {
+    font-weight: bold;
+    color: #333;
+}
+
+.comment-date {
+    color: #888;
+}
+
+.comment-body p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Стили для формы добавления комментария */
+.add-comment {
+    display: flex;
+    flex-direction: column;
+}
+
+.add-comment textarea {
+    width: 100%;
+    min-height: 80px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.add-comment button {
+    align-self: flex-end;
+    padding: 8px 16px;
+    background-color: #f08c5a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-comment button:hover {
+    background-color: #dd7745;
+}
+
+/* Стили для сайдбара чата */
+.chat-sidebar {
+    flex: 1;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-sidebar h4 {
+    margin-bottom: 12px;
+    font-size: 1rem;
+    color: #222;
+}
+
+.user-search {
+    margin-bottom: 15px;
+}
+
+.user-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.online-users {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.user-item:hover {
+    background-color: #f5f5f5;
+}
+
+.user-avatar {
+    font-size: 1.5rem;
+    margin-right: 10px;
+}
+
+.user-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.user-name {
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.last-message {
+    font-size: 0.8rem;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.user-item.online .user-name::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #4caf50;
+    border-radius: 50%;
+    margin-left: 5px;
+}
+
+.user-item.offline .user-name::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #ccc;
+    border-radius: 50%;
+    margin-left: 5px;
+}
+
+/* Стили для модального окна чата */
+.chat-modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+    width: 400px;
+    padding: 0;
+}
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-user {
+    display: flex;
+    align-items: center;
+}
+
+.user-status {
+    font-size: 0.8rem;
+}
+
+.user-status.online {
+    color: #4caf50;
+}
+
+.user-status.offline {
+    color: #999;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    max-width: 70%;
+}
+
+.message.sent {
+    align-self: flex-end;
+}
+
+.message.received {
+    align-self: flex-start;
+}
+
+.message-content {
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.message.sent .message-content {
+    background-color: #f08c5a;
+    color: white;
+}
+
+.message.received .message-content {
+    background-color: #f1f1f1;
+    color: #333;
+}
+
+.message-content p {
+    margin: 0;
+}
+
+.message .message-time {
+    align-self: flex-end;
+    margin-top: 2px;
+}
+
+.chat-input {
+    display: flex;
+    padding: 15px;
+    border-top: 1px solid #eee;
+}
+
+.chat-input textarea {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: none;
+    height: 40px;
+    margin-right: 10px;
+}
+
+.chat-input button {
+    padding: 8px 16px;
+    background-color: #f08c5a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.chat-input button:hover {
+    background-color: #dd7745;
+}
     
