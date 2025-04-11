@@ -100,7 +100,7 @@ body {
     background-color: #f08c5a;
     color: white;
     border: none;
-    font-weight: bold;
+    /* font-weight: bold; */
     cursor: pointer;
 }
 
@@ -246,6 +246,16 @@ main {
     color: #722ed1;
 }
 
+.tag.red {
+    background-color: #fff7e6;
+    color: #f10606;
+}
+
+.tag.orange {
+    background-color: #fff7e6;
+    color: #faad14;
+}
+
 .comment-button button {
     padding: 8px 16px;
     font-size: 0.9rem;
@@ -322,6 +332,21 @@ main {
 }
 
 .create-post-btn:hover {
+    background-color: #dd7745;
+}
+
+#post-submit-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #f08c5a;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#post-submit-btn:hover {
     background-color: #dd7745;
 }
 
