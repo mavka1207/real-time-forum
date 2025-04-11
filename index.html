@@ -51,207 +51,347 @@
             <p>Already registered? <span class="switch-modal" data-target="login-modal" data-close="register-modal">Login here</span></p>
         </div>
     </div>
-
-    <!-- Forum Layout -->
-     <!-- <section id="forum-section" class="hidden">  -->
+    
     <div class="forum-container">
-        
-        <!-- Category Column -->
+        <!-- Левая колонка с категориями и постами -->
         <div class="category-column">
-            <!-- Кнопка создания поста на левом краю без блока -->
-            <div class="create-post-container left-aligned">
-                <button id="create-post-btn" class="create-post-btn">Create Post</button>
-            </div>
-            
+            <!-- Блок с вкладками и кнопкой создания поста -->
             <div class="category-card">
                 <div class="tabs">
                     <span class="tab active">All Categories</span>
                     <span class="tab">News</span>
                     <span class="tab">Help</span>
                     <span class="tab">Share Knowledge</span>
-                </div>
-            </div>
-
-            <div class="category-card">
-                <div class="category-header">
-                    <span class="category-icon"></span>
-                    <div>
-                        <h3>Post</h3>
-                        <p>Announcements, sneak previews, and news updates.</p>
-                    </div>
-                </div>
-                <div class="post-footer">
-                    <div class="tags">
-                        <span class="tag blue">News</span>
-                    </div>
-                    <div class="comment-button">
-                        <button id="comments-btn-1">Comments</button>
+                    <div class="create-post-button">
+                        <button id="create-post-btn">Create Post</button>
                     </div>
                 </div>
             </div>
-
-            <div class="category-card">
-                <div class="category-header">
-                    <span class="category-icon"></span>
-                    <div>
-                        <h3>Post</h3>
-                        <p>New to the forum? Here's what you need to know.</p>
+            
+            <!-- Контейнер для постов с прокруткой -->
+            <div class="posts-container">
+                <!-- Блоки с постами -->
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Announcements, sneak previews, and news updates.</p>
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag blue">News</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-1">Comments</button>
+                        </div>
                     </div>
                 </div>
-                <div class="post-footer">
-                    <div class="tags">
-                        <span class="tag green">Help</span>
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Announcements, sneak previews, and news updates.</p>
+                        </div>
                     </div>
-                    <div class="comment-button">
-                        <button id="comments-btn-2">Comments</button>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag blue">News</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-1">Comments</button>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="category-card">
-                <div class="category-header">
-                    <span class="category-icon"></span>
-                    <div>
-                        <h3>Post</h3>
-                        <p>Ask questions, share skills, or help others.</p>
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Announcements, sneak previews, and news updates.</p>
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag blue">News</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-1">Comments</button>
+                        </div>
                     </div>
                 </div>
-                <div class="post-footer">
-                    <div class="tags">
-                        <span class="tag violet">Share Knowledge</span>
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Announcements, sneak previews, and news updates.</p>
+                        </div>
                     </div>
-                    <div class="comment-button">
-                        <button id="comments-btn-3">Comments</button>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag blue">News</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-1">Comments</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Announcements, sneak previews, and news updates.</p>
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag blue">News</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-1">Comments</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>New to the forum? Here's what you need to know.</p>
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag green">Help</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-2">Comments</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category-card">
+                    <div class="category-header">
+                        <span class="category-icon"></span>
+                        <div>
+                            <h3>Post</h3>
+                            <p>Ask questions, share skills, or help others.</p>
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="tags">
+                            <span class="tag violet">Share Knowledge</span>
+                        </div>
+                        <div class="comment-button">
+                            <button id="comments-btn-3">Comments</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
         
-    <!-- Latest Topics Sidebar -->
-    <aside class="chat-sidebar">
-        <h4>Online Users</h4>
-        <div class="user-search">
-            <input type="text" id="user-search" placeholder="Search users...">
-        </div>
-        <div class="online-users">
-            <div class="user-item online" data-user-id="1">
-                <div class="user-avatar">👤</div>
-                <div class="user-info">
-                    <div class="user-name">John Doe</div>
-                    <div class="last-message">Hey, how are you?</div>
-                </div>
-                <div class="message-time">12:30</div>
+        <!-- Правая колонка с онлайн пользователями -->
+        <aside class="chat-sidebar">
+            <h4>Online Users</h4>
+            <div class="user-search">
+                <input type="text" id="user-search" placeholder="Search users...">
             </div>
-            <div class="user-item online" data-user-id="2">
-                <div class="user-avatar">👤</div>
-                <div class="user-info">
-                    <div class="user-name">Jane Smith</div>
-                    <div class="last-message">Can you help me with something?</div>
+            <div class="online-users">
+                
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
                 </div>
-                <div class="message-time">10:15</div>
-            </div>
-            <div class="user-item offline" data-user-id="3">
-                <div class="user-avatar">👤</div>
-                <div class="user-info">
-                    <div class="user-name">Mike Johnson</div>
-                    <div class="last-message">Thanks for your help!</div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
                 </div>
-                <div class="message-time">Yesterday</div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="1">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="last-message">Hey, how are you?</div>
+                    </div>
+                    <div class="message-time">12:30</div>
+                </div>
+                <div class="user-item online" data-user-id="2">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">Jane Smith</div>
+                        <div class="last-message">Can you help me with something?</div>
+                    </div>
+                    <div class="message-time">10:15</div>
+                </div>
+                <div class="user-item offline" data-user-id="3">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">Mike Johnson</div>
+                        <div class="last-message">Thanks for your help!</div>
+                    </div>
+                    <div class="message-time">Yesterday</div>
+                </div>
             </div>
-        </div>
-    </aside>
+        </aside>
     </div>
-</section>
 
-<!-- Модальное окно создания поста -->
-<div id="create-post-modal" class="modal hidden">
-    <div class="modal-content">
-        <span class="close-btn" data-close="create-post-modal">&times;</span>
-        <h2>Create New Post</h2>
-        <input type="text" id="post-title" placeholder="Post Title" />
-        <label for="post-category" class="sr-only">Category</label>
-        <select id="post-category" aria-label="Category">
-            <option value="">Select Category</option>
-            <option value="news">News</option>
-            <option value="help">Help</option>
-            <option value="knowledge">Share Knowledge</option>
-        </select>
-        <textarea id="post-content" placeholder="Write your post here..."></textarea>
-        <button id="post-submit-btn">Create Post</button>
+    <!-- Модальное окно создания поста -->
+    <div id="create-post-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" data-close="create-post-modal">&times;</span>
+            <h2>Create New Post</h2>
+            <input type="text" id="post-title" placeholder="Post Title" />
+            <label for="post-category" class="sr-only">Category</label>
+            <select id="post-category" aria-label="Category">
+                <option value="">Select Category</option>
+                <option value="news">News</option>
+                <option value="help">Help</option>
+                <option value="knowledge">Share Knowledge</option>
+            </select>
+            <textarea id="post-content" placeholder="Write your post here..."></textarea>
+            <button id="post-submit-btn">Create Post</button>
+        </div>
     </div>
-</div>
 
-<!-- Модальное окно комментариев -->
-<div id="comments-modal" class="modal hidden">
-    <div class="modal-content">
-        <span class="close-btn" data-close="comments-modal">&times;</span>
-        <h2>Comments</h2>
-        <div class="comments-container">
-            <!-- Здесь будут отображаться комментарии -->
-            <div class="comment">
-                <div class="comment-header">
-                    <span class="comment-author">User123</span>
-                    <span class="comment-date">2023-05-15 14:30</span>
+    <!-- Модальное окно комментариев -->
+    <div id="comments-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" data-close="comments-modal">&times;</span>
+            <h2>Comments</h2>
+            <div class="comments-container">
+                <!-- Здесь будут отображаться комментарии -->
+                <div class="comment">
+                    <div class="comment-header">
+                        <span class="comment-author">User123</span>
+                        <span class="comment-date">2023-05-15 14:30</span>
+                    </div>
+                    <div class="comment-body">
+                        <p>This is a great post! Thanks for sharing this information.</p>
+                    </div>
                 </div>
-                <div class="comment-body">
-                    <p>This is a great post! Thanks for sharing this information.</p>
+                <div class="comment">
+                    <div class="comment-header">
+                        <span class="comment-author">ForumUser</span>
+                        <span class="comment-date">2023-05-15 15:45</span>
+                    </div>
+                    <div class="comment-body">
+                        <p>I have a question about this topic. Can you provide more details?</p>
+                    </div>
                 </div>
             </div>
-            <div class="comment">
-                <div class="comment-header">
-                    <span class="comment-author">ForumUser</span>
-                    <span class="comment-date">2023-05-15 15:45</span>
-                </div>
-                <div class="comment-body">
-                    <p>I have a question about this topic. Can you provide more details?</p>
-                </div>
+            <div class="add-comment">
+                <textarea id="comment-text" placeholder="Write your comment here..."></textarea>
+                <button id="submit-comment-btn">Add Comment</button>
             </div>
-        </div>
-        <div class="add-comment">
-            <textarea id="comment-text" placeholder="Write your comment here..."></textarea>
-            <button id="submit-comment-btn">Add Comment</button>
         </div>
     </div>
-</div>
 
-<!-- Модальное окно чата -->
-<div id="chat-modal" class="modal hidden">
-    <div class="modal-content chat-modal-content">
-        <span class="close-btn" data-close="chat-modal">&times;</span>
-        <div class="chat-header">
-            <div class="chat-user">
-                <div class="user-avatar">👤</div>
-                <div class="user-name" id="chat-recipient-name">John Doe</div>
-            </div>
-            <div class="user-status online">Online</div>
-        </div>
-        <div class="chat-messages" id="chat-messages">
-            <!-- Сообщения будут добавляться динамически -->
-            <div class="message received">
-                <div class="message-content">
-                    <p>Hey, how are you?</p>
+    <!-- Модальное окно чата -->
+    <div id="chat-modal" class="modal hidden">
+        <div class="modal-content chat-modal-content">
+            <span class="close-btn" data-close="chat-modal">&times;</span>
+            <div class="chat-header">
+                <div class="chat-user">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-name" id="chat-recipient-name">John Doe</div>
                 </div>
-                <div class="message-time">12:30</div>
+                <div class="user-status online">Online</div>
             </div>
-            <div class="message sent">
-                <div class="message-content">
-                    <p>I'm good, thanks! How about you?</p>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Сообщения будут добавляться динамически -->
+                <div class="message received">
+                    <div class="message-content">
+                        <p>Hey, how are you?</p>
+                    </div>
+                    <div class="message-time">12:30</div>
                 </div>
-                <div class="message-time">12:31</div>
-            </div>
-            <div class="message received">
-                <div class="message-content">
-                    <p>Doing well! Just wanted to check in.</p>
+                <div class="message sent">
+                    <div class="message-content">
+                        <p>I'm good, thanks! How about you?</p>
+                    </div>
+                    <div class="message-time">12:31</div>
                 </div>
-                <div class="message-time">12:32</div>
+                <div class="message received">
+                    <div class="message-content">
+                        <p>Doing well! Just wanted to check in.</p>
+                    </div>
+                    <div class="message-time">12:32</div>
+                </div>
             </div>
-        </div>
-        <div class="chat-input">
-            <textarea id="message-input" placeholder="Type a message..."></textarea>
-            <button id="send-message-btn">Send</button>
+            <div class="chat-input">
+                <textarea id="message-input" placeholder="Type a message..."></textarea>
+                <button id="send-message-btn">Send</button>
+            </div>
         </div>
     </div>
-</div>
 </body>
 </html>
 

@@ -108,13 +108,12 @@ body {
   /* ===== Forum Layout ===== */
 .forum-container {
     display: flex;
-    flex-wrap: wrap;
     gap: 20px;
     margin: 40px auto;
     max-width: 1200px;
-  }
+}
 
-  .tabs {
+.tabs {
     display: flex;
     gap: 20px;
     padding: 10px 0;
@@ -122,6 +121,8 @@ body {
     font-size: 0.95rem;
     color: #666;
     background-color: #fff;
+    justify-content: space-between;
+    align-items: center;
 }
 .tab {
     padding: 8px 12px;
@@ -133,80 +134,82 @@ body {
     border-bottom: 2px solid #f08c5a;
 }
   
-  .category-column {
+.category-column {
     flex: 3;
     display: flex;
     flex-direction: column;
     gap: 20px;
-  }
+    max-height: calc(100vh - 120px); /* Ограничиваем высоту колонки */
+    overflow: hidden; /* Скрываем прокрутку на уровне колонки */
+}
   
-  .category-card {
+.category-card {
     background-color: #fff;
     padding: 20px;
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  }
+}
   
-  .category-header {
+.category-header {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-  }
+}
   
-  .category-icon {
+.category-icon {
     font-size: 2rem;
     margin-top: 4px;
-  }
+}
   
-  .category-header h3 {
+.category-header h3 {
     margin-bottom: 4px;
     font-size: 1.1rem;
-  }
+}
   
-  .category-header p {
+.category-header p {
     font-size: 0.9rem;
     color: #666;
-  }
+}
   
-  .comment-button {
+.comment-button {
     margin-top: 0;
-  }
+}
   
-  .post-footer {
+.post-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 15px;
-  }
+}
   
-  .tags {
+.tags {
     display: flex;
     gap: 8px;
-  }
+}
   
-  .tag {
+.tag {
     padding: 4px 10px;
     border-radius: 16px;
     font-size: 0.8rem;
     font-weight: 500;
-  }
+}
   
-  .tag.blue {
+.tag.blue {
     background-color: #e6f7ff;
     color: #1890ff;
-  }
+}
   
-  .tag.green {
+.tag.green {
     background-color: #e6fffa;
     color: #13c2c2;
-  }
+}
   
-  .tag.violet {
+.tag.violet {
     background-color: #f5e8ff;
     color: #722ed1;
-  }
+}
   
-  .comment-button button {
+.comment-button button {
     padding: 8px 16px;
     font-size: 0.9rem;
     border: none;
@@ -215,11 +218,11 @@ body {
     color: white;
     cursor: pointer;
     transition: background-color 0.2s;
-  }
+}
   
-  .comment-button button:hover {
+.comment-button button:hover {
     background-color: #dd7745;
-  }
+}
   
   
   
@@ -231,26 +234,26 @@ body {
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     min-width: 280px;
-  }
+}
   
-  .latest-topics h4 {
+.latest-topics h4 {
     margin-bottom: 12px;
     font-size: 1rem;
     color: #222;
-  }
+}
   
-  .latest-topics ul {
+.latest-topics ul {
     list-style: none;
-  }
+}
   
-  .latest-topics li {
+.latest-topics li {
     margin-bottom: 10px;
     font-size: 0.9rem;
     color: #444;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
+}
   /* ===== Responsive ===== */
 @media (max-width: 768px) {
     .forum-container {
@@ -376,7 +379,7 @@ body {
     background-color: #dd7745;
 }
 
-/* Стили для сайдбара чата */
+/* Обновленные стили для сайдбара чата */
 .chat-sidebar {
     flex: 1;
     background-color: #fff;
@@ -384,8 +387,13 @@ body {
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     min-width: 280px;
+    max-width: 320px;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 120px); /* Максимальная высота экрана минус отступы */
     display: flex;
     flex-direction: column;
+    overflow: hidden; /* Скрываем прокрутку на самом сайдбаре */
 }
 
 .chat-sidebar h4 {
@@ -410,8 +418,28 @@ body {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    overflow-y: auto;
-    max-height: 400px;
+    overflow-y: auto; /* Прокрутка только для списка пользователей */
+    flex: 1; /* Занимает все доступное пространство */
+    padding-right: 5px; /* Небольшой отступ для полосы прокрутки */
+}
+
+/* Стилизация полосы прокрутки для современных браузеров */
+.online-users::-webkit-scrollbar {
+    width: 6px;
+}
+
+.online-users::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.online-users::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.online-users::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
 }
 
 .user-item {
@@ -584,5 +612,54 @@ body {
 
 .chat-input button:hover {
     background-color: #dd7745;
+}
+
+/* Обновите стили для кнопки Create Post */
+.create-post-button {
+    margin-left: auto;
+}
+
+.create-post-button button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #4a90e2;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.create-post-button button:hover {
+    background-color: #3a7bc8;
+}
+
+/* Стили для контейнера постов с прокруткой */
+.posts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px); /* Высота экрана минус отступы и высота вкладок */
+    padding-right: 5px; /* Отступ для полосы прокрутки */
+}
+
+/* Стилизация полосы прокрутки для контейнера постов */
+.posts-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.posts-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.posts-container::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.posts-container::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
 }
     
