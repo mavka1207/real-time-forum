@@ -63,18 +63,54 @@ func MakeTables() {
 		return
 	}
 
+	// Create messages table if it doesn't exist
+	createMessagesTableQuery := `
+		CREATE TABLE messages (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			sender_id TEXT NOT NULL,
+			receiver_id TEXT NOT NULL,
+			content TEXT NOT NULL,
+			timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+			is_read BOOLEAN DEFAULT 0,
+			
+			FOREIGN KEY(sender_id) REFERENCES users(id),
+			FOREIGN KEY(receiver_id) REFERENCES users(id)
+		);`
+	if _, err := DB.Exec(createMessagesTableQuery); err != nil {
+		fmt.Println("Error creating posts table:", err)
+		return
+	}
+
+	// Create last table if it doesn't exist
+	createLastMessagesTableQuery := `
+		CREATE TABLE last_messages (
+			user1_id TEXT NOT NULL,
+			user2_id TEXT NOT NULL,
+			last_message_id INTEGER,
+			last_message_time DATETIME,
+			
+			PRIMARY KEY (user1_id, user2_id),
+			FOREIGN KEY(last_message_id) REFERENCES messages(id)
+		);`
+	if _, err := DB.Exec(createLastMessagesTableQuery); err != nil {
+		fmt.Println("Error creating posts table:", err)
+		return
+	}
+
 	// Create users table if it doesn't exist
 	createUsersTableQuery := `
-			CREATE TABLE IF NOT EXISTS users (
+		CREATE TABLE IF NOT EXISTS users (
 			id TEXT PRIMARY KEY,
 			age INTEGER NOT NULL,
 			gender TEXT NOT NULL,
 			email TEXT UNIQUE NOT NULL,
 			firstname TEXT UNIQUE NOT NULL,
 			secondname TEXT UNIQUE NOT NULL,
+    		is_online BOOLEAN NOT NULL DEFAULT 0,
+    		last_seen DATETIME,
 			password TEXT NOT NULL,  -- Hashed passwords
 			created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-			);`
+		);`
 	if _, err := DB.Exec(createUsersTableQuery); err != nil {
 		fmt.Println("Error creating users table:", err)
 		return
