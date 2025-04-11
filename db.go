@@ -5,22 +5,21 @@ import (
 	"fmt"
 	"log"
 	"time"
+
+	_ "github.com/mattn/go-sqlite3" // SQLite3 driver; the blank import ensures the driver is included "_" is important!!!
 )
 
 var DB *sql.DB
 
-func OpenDB() error {
-	var err error
-	DB, err = sql.Open("sqlite3", "data/forum.db")
+// InitDB initializes the SQLite database and returns a database connection object
+func InitDB() *sql.DB {
+	db, err := sql.Open("sqlite3", "data/forum.db")
 	if err != nil {
-		return err
-	}
+		log.Println("Failed to initialize the database")
+		log.Fatal(err)
 
-	// Ensure the database is accessible
-	if err = DB.Ping(); err != nil {
-		return err
 	}
-	return nil
+	return db
 }
 
 // removeExpiredSessions deletes all expired sessions, runs with dataCleanup()
@@ -104,8 +103,8 @@ func MakeTables() {
 			age INTEGER NOT NULL,
 			gender TEXT NOT NULL,
 			email TEXT UNIQUE NOT NULL,
-			firstname TEXT UNIQUE NOT NULL,
-			secondname TEXT UNIQUE NOT NULL,
+			firstname TEXT NOT NULL,
+			secondname TEXT NOT NULL,
     		is_online BOOLEAN NOT NULL DEFAULT 0,
     		last_seen DATETIME,
 			password TEXT NOT NULL,  -- Hashed passwords
