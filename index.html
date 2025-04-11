@@ -66,6 +66,8 @@
                         <span class="tab">News</span>
                         <span class="tab">Help</span>
                         <span class="tab">Share Knowledge</span>
+                        <span class="tab">Question</span>
+                        <span class="tab">Discussion</span>
                         <div class="create-post-button">
                             <button id="create-post-btn">Create Post</button>
                         </div>
@@ -75,23 +77,6 @@
                 <!-- Контейнер для постов с прокруткой -->
                 <div class="posts-container">
                     <!-- Блоки с постами -->
-                    <div class="category-card">
-                        <div class="category-header">
-                            <span class="category-icon"></span>
-                            <div>
-                                <h3>Post</h3>
-                                <p>Announcements, sneak previews, and news updates.</p>
-                            </div>
-                        </div>
-                        <div class="post-footer">
-                            <div class="tags">
-                                <span class="tag blue">News</span>
-                            </div>
-                            <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
-                            </div>
-                        </div>
-                    </div>
                     <div class="category-card">
                         <div class="category-header">
                             <span class="category-icon"></span>
@@ -193,6 +178,40 @@
                             </div>
                             <div class="comment-button">
                                 <button id="comments-btn-3">Comments</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-icon"></span>
+                            <div>
+                                <h3>Post</h3>
+                                <p>Announcements, sneak previews, and news updates.</p>
+                            </div>
+                        </div>
+                        <div class="post-footer">
+                            <div class="tags">
+                                <span class="tag red">Question</span>
+                            </div>
+                            <div class="comment-button">
+                                <button id="comments-btn-1">Comments</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-icon"></span>
+                            <div>
+                                <h3>Post</h3>
+                                <p>Announcements, sneak previews, and news updates.</p>
+                            </div>
+                        </div>
+                        <div class="post-footer">
+                            <div class="tags">
+                                <span class="tag orange">Discussion</span>
+                            </div>
+                            <div class="comment-button">
+                                <button id="comments-btn-1">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -312,13 +331,15 @@
                 <span class="close-btn" data-close="create-post-modal">&times;</span>
                 <h2>Create New Post</h2>
                 <input type="text" id="post-title" placeholder="Post Title" />
-                <label for="post-category" class="sr-only">Category</label>
-                <select id="post-category" aria-label="Category">
-                    <option value="">Select Category</option>
-                    <option value="news">News</option>
-                    <option value="help">Help</option>
-                    <option value="knowledge">Share Knowledge</option>
-                </select>
+                            <div class="tags">
+                        <span class="tag blue" data-category="news">News</span>
+                        <span class="tag green" data-category="help">Help</span>
+                        <span class="tag violet" data-category="knowledge">Share Knowledge</span>
+                        <span class="tag red" data-category="question">Question</span>
+                        <span class="tag orange" data-category="discussion">Discussion</span>
+                            </div>
+                <!-- Добавляем контейнер для выбранных категорий -->
+                <div id="selected-categories" class="selected-categories"></div>
                 <textarea id="post-content" placeholder="Write your post here..."></textarea>
                 <button id="post-submit-btn">Create Post</button>
             </div>
@@ -358,7 +379,7 @@
         </div>
 
         <!-- Модальное окно чата -->
-        <div id="chat-modal" class="modal hidden">
+        <div id="chat-modal" class="modal">
             <div class="modal-content chat-modal-content">
                 <span class="close-btn" data-close="chat-modal">&times;</span>
                 <div class="chat-header">
