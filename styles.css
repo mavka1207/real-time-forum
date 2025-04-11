@@ -274,7 +274,7 @@ main {
 
 
 /* ===== Sidebar (Latest Topics) ===== */
-.latest-topics {
+/* .latest-topics {
     flex: 1;
     background-color: #fff;
     padding: 20px;
@@ -300,7 +300,7 @@ main {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
+} */
 
 /* ===== Responsive ===== */
 @media (max-width: 768px) {
@@ -656,38 +656,43 @@ main {
 
 .chat-input {
     display: flex;
+    flex-direction: column;
     padding: 15px;
     border-top: 1px solid #eee;
+    gap: 10px;
 }
 
 .chat-input textarea {
-    flex: 1;
+    width: 100%;
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 4px;
     resize: none;
-    height: 40px;
-    margin-right: 10px;
+    min-height: 40px;
+    line-height: 20px;
+    font-family: inherit;
 }
 
 .chat-input button {
-    padding: 8px 16px;
+    align-self: flex-end;
+    padding: 10px 20px;
+    height: 40px;
     background-color: #f08c5a;
     color: white;
     border: none;
     border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .chat-input button:hover {
     background-color: #dd7745;
 }
 
-/* Обновите стили для кнопки Create Post */
-.create-post-button {
-    margin-left: auto;
-}
 
 .create-post-button button {
     padding: 8px 16px;
