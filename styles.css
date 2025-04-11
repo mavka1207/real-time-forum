@@ -10,6 +10,10 @@ body {
     color: #333;
     line-height: 1.6;
     padding: 0;
+    height: 100vh; /* Фиксированная высота */
+    overflow: hidden; /* Убираем прокрутку на странице */
+    display: flex;
+    flex-direction: column;
 }
 .hidden {
     display: none !important;
@@ -115,8 +119,10 @@ body {
 .forum-container {
     display: flex;
     gap: 20px;
-    margin: 40px auto;
+    margin: 40px auto; /* Восстанавливаем отступ */
     max-width: 1200px;
+    flex: 1;
+    overflow: hidden; /* Убираем прокрутку контейнера */
 }
 
 .tabs {
@@ -145,7 +151,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    max-height: calc(100vh - 120px); /* Ограничиваем высоту колонки */
+    max-height: calc(100vh - 200px); /* Восстанавливаем высоту */
     overflow: hidden; /* Скрываем прокрутку на уровне колонки */
 }
   
@@ -394,9 +400,9 @@ body {
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     min-width: 280px;
     max-width: 320px;
-    position: sticky;
-    top: 20px;
-    max-height: calc(100vh - 120px); /* Максимальная высота экрана минус отступы */
+    position: sticky; /* Восстанавливаем позиционирование */
+    top: 20px; /* Восстанавливаем позиционирование */
+    max-height: calc(100vh - 200px); /* Восстанавливаем высоту */
     display: flex;
     flex-direction: column;
     overflow: hidden; /* Скрываем прокрутку на самом сайдбаре */
@@ -646,7 +652,7 @@ body {
     flex-direction: column;
     gap: 20px;
     overflow-y: auto;
-    max-height: calc(100vh - 200px); /* Высота экрана минус отступы и высота вкладок */
+    max-height: calc(100vh - 280px); /* Восстанавливаем высоту */
     padding-right: 5px; /* Отступ для полосы прокрутки */
 }
 
@@ -669,60 +675,38 @@ body {
     background: #aaa;
 }
 
-/* Стили для футера */
+/* Обновленные стили для футера */
 .main-footer {
     background-color: #fff;
     border-top: 1px solid #e2e2e2;
-    padding: 40px;
-    margin-top: 60px;
+    padding: 20px 40px;
     box-shadow: 0 -2px 6px rgba(0,0,0,0.05);
+    margin-top: 20px; /* Добавляем небольшой отступ сверху */
 }
 
 .footer-content {
     max-width: 1200px;
     margin: 0 auto;
     display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.footer-logo {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.footer-links {
-    display: flex;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.footer-links a {
-    color: #666;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.footer-links a:hover {
-    color: #f08c5a;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .footer-creators {
-    padding: 20px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: none;
 }
 
 .footer-creators p {
     font-weight: 500;
-    margin-bottom: 10px;
+    margin: 0 10px 0 0;
     color: #444;
 }
 
 .creator-links {
     display: flex;
-    flex-wrap: wrap;
     gap: 20px;
 }
 
@@ -747,8 +731,7 @@ body {
 .footer-copyright {
     color: #999;
     font-size: 0.9rem;
-    text-align: center;
-    margin-top: 20px;
+    margin: 0;
 }
 
 /* Добавляем FontAwesome для иконки GitHub */
