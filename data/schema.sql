@@ -45,7 +45,6 @@ CREATE TABLE users (
 CREATE TABLE sessions (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id TEXT NOT NULL,
-		username TEXT,
 		session_token TEXT UNIQUE NOT NULL,
 		expires_at DATETIME NOT NULL,
 		FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE

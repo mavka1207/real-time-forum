@@ -9,9 +9,9 @@ import (
 	_ "github.com/mattn/go-sqlite3" // SQLite3 driver; the blank import ensures the driver is included "_" is important!!!
 )
 
-var DB *sql.DB
+var db *sql.DB
 
-// InitDB initializes the SQLite database and returns a database connection object
+// Initdb initializes the SQLite database and returns a database connection object
 func InitDB() *sql.DB {
 	db, err := sql.Open("sqlite3", "data/forum.db")
 	if err != nil {
@@ -24,7 +24,7 @@ func InitDB() *sql.DB {
 
 // removeExpiredSessions deletes all expired sessions, runs with dataCleanup()
 func RemoveExpiredSessions() {
-	_, err := DB.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
+	_, err := db.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
 	if err != nil {
 		log.Printf("Error deleting expired sessions: %v\n", err.Error())
 	}
@@ -57,14 +57,14 @@ func MakeTables() {
 			parent_id INTEGER DEFAULT 0,
 			FOREIGN KEY (authorID) REFERENCES users(id) ON DELETE SET NULL
 		);`
-	if _, err := DB.Exec(createPostsTableQuery); err != nil {
+	if _, err := db.Exec(createPostsTableQuery); err != nil {
 		fmt.Println("Error creating posts table:", err)
 		return
 	}
 
 	// Create messages table if it doesn't exist
 	createMessagesTableQuery := `
-		CREATE TABLE messages (
+		CREATE TABLE IF NOT EXISTS messages (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			sender_id TEXT NOT NULL,
 			receiver_id TEXT NOT NULL,
@@ -75,14 +75,14 @@ func MakeTables() {
 			FOREIGN KEY(sender_id) REFERENCES users(id),
 			FOREIGN KEY(receiver_id) REFERENCES users(id)
 		);`
-	if _, err := DB.Exec(createMessagesTableQuery); err != nil {
-		fmt.Println("Error creating posts table:", err)
+	if _, err := db.Exec(createMessagesTableQuery); err != nil {
+		fmt.Println("Error creating messages table:", err)
 		return
 	}
 
 	// Create last table if it doesn't exist
 	createLastMessagesTableQuery := `
-		CREATE TABLE last_messages (
+		CREATE TABLE IF NOT EXISTS last_messages (
 			user1_id TEXT NOT NULL,
 			user2_id TEXT NOT NULL,
 			last_message_id INTEGER,
@@ -91,7 +91,7 @@ func MakeTables() {
 			PRIMARY KEY (user1_id, user2_id),
 			FOREIGN KEY(last_message_id) REFERENCES messages(id)
 		);`
-	if _, err := DB.Exec(createLastMessagesTableQuery); err != nil {
+	if _, err := db.Exec(createLastMessagesTableQuery); err != nil {
 		fmt.Println("Error creating posts table:", err)
 		return
 	}
@@ -110,7 +110,7 @@ func MakeTables() {
 			password TEXT NOT NULL,  -- Hashed passwords
 			created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 		);`
-	if _, err := DB.Exec(createUsersTableQuery); err != nil {
+	if _, err := db.Exec(createUsersTableQuery); err != nil {
 		fmt.Println("Error creating users table:", err)
 		return
 	}
@@ -120,12 +120,11 @@ func MakeTables() {
 		CREATE TABLE IF NOT EXISTS sessions (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id TEXT NOT NULL,
-		username TEXT,
 		session_token TEXT UNIQUE NOT NULL,
 		expires_at DATETIME NOT NULL,
 		FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 	);`
-	if _, err := DB.Exec(createSessionsTableQuery); err != nil {
+	if _, err := db.Exec(createSessionsTableQuery); err != nil {
 		fmt.Println("Error creating sessions table:", err)
 		return
 	}
@@ -138,7 +137,7 @@ func MakeTables() {
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		UNIQUE (name)  -- Prevents duplicate categories
 	);`
-	if _, err := DB.Exec(createCategoriesTableQuery); err != nil {
+	if _, err := db.Exec(createCategoriesTableQuery); err != nil {
 		fmt.Println("Error creating reactions table:", err)
 		return
 	}
@@ -154,7 +153,7 @@ func MakeTables() {
 		FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
 		UNIQUE (post_id, category_id) 
 	);`
-	if _, err := DB.Exec(createPostsCategoriesTableQuery); err != nil {
+	if _, err := db.Exec(createPostsCategoriesTableQuery); err != nil {
 		fmt.Println("Error creating reactions table:", err)
 		return
 	}
