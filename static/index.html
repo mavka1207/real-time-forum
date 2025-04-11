@@ -5,7 +5,7 @@
 <title>Real-Time Forum - A home for the Real-Time Forum </title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<!-- <script defer src="forum.js"></script> -->
+<script defer src="forum.js"></script>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <header class="main-header">
         <div class="logo">💬 Real-Time Forum</div>
         <div class="auth-buttons">
-            <button id="signup-btn">Sign Up</button>
-            <button id="login-btn">Log In</button>
+            Logged in as <b>Ingrid</b>
+            <button id="logout-btn" class="btn btn-primary">Log out</button>
         </div>
     </header>
     <main>
@@ -56,20 +56,16 @@
             </div>
         </div>
 
-        <div class="forum-container">
+        <div id="forum-container" class="forum-container">
             <!-- Левая колонка с категориями и постами -->
             <div class="category-column">
                 <!-- Блок с вкладками и кнопкой создания поста -->
                 <div class="category-card">
                     <div class="tabs">
                         <span class="tab active">All Categories</span>
-                        <span class="tab">News</span>
-                        <span class="tab">Help</span>
-                        <span class="tab">Share Knowledge</span>
-                        <span class="tab">Question</span>
-                        <span class="tab">Discussion</span>
+                        <!-- Categories will be added dynamically -->
                         <div class="create-post-button">
-                            <button id="create-post-btn">Create Post</button>
+                            <button id="create-post-btn" class="btn btn-secondary">Create Post</button>
                         </div>
                     </div>
                 </div>
@@ -90,7 +86,7 @@
                                 <span class="tag blue">News</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -107,7 +103,7 @@
                                 <span class="tag blue">News</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -124,7 +120,7 @@
                                 <span class="tag blue">News</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -141,7 +137,7 @@
                                 <span class="tag blue">News</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -194,7 +190,7 @@
                                 <span class="tag red">Question</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -211,7 +207,7 @@
                                 <span class="tag orange">Discussion</span>
                             </div>
                             <div class="comment-button">
-                                <button id="comments-btn-1">Comments</button>
+                                <button id="comments-btn-1" class="btn btn-primary">Comments</button>
                             </div>
                         </div>
                     </div>
@@ -331,17 +327,18 @@
                 <span class="close-btn" data-close="create-post-modal">&times;</span>
                 <h2>Create New Post</h2>
                 <input type="text" id="post-title" placeholder="Post Title" />
-                            <div class="tags">
-                        <span class="tag blue" data-category="news">News</span>
-                        <span class="tag green" data-category="help">Help</span>
-                        <span class="tag violet" data-category="knowledge">Share Knowledge</span>
-                        <span class="tag red" data-category="question">Question</span>
-                        <span class="tag orange" data-category="discussion">Discussion</span>
-                            </div>
+                <div class="tags">
+                    <span class="tag blue" data-category="news">News</span>
+                    <span class="tag green" data-category="help">Help</span>
+                    <span class="tag violet" data-category="knowledge">Share Knowledge</span>
+                    <span class="tag red" data-category="question">Question</span>
+                    <span class="tag orange" data-category="discussion">Discussion</span>
+                </div>
                 <!-- Добавляем контейнер для выбранных категорий -->
                 <div id="selected-categories" class="selected-categories"></div>
                 <textarea id="post-content" placeholder="Write your post here..."></textarea>
-                <button id="post-submit-btn">Create Post</button>
+                <!-- Post Submit Button -->
+                <button id="post-submit-btn" class="btn btn-primary">Create Post</button>
             </div>
         </div>
 
@@ -379,7 +376,7 @@
         </div>
 
         <!-- Модальное окно чата -->
-        <div id="chat-modal" class="modal">
+        <div id="chat-modal" class="modal hidden">
             <div class="modal-content chat-modal-content">
                 <span class="close-btn" data-close="chat-modal">&times;</span>
                 <div class="chat-header">
@@ -419,9 +416,8 @@
     </main>
     <!-- Обновленный футер -->
     <footer class="main-footer">
-        <div class="footer-content">
             <div class="footer-creators">
-                <p>Created by:</p>
+                Created in April 2025 by: &nbsp;
                 <div class="creator-links">
                     <a href="https://github.com/olegamobile" target="_blank" rel="noopener">Oleg Balandin <span
                             class="github-icon">&#xf09b;</span></a>
@@ -429,10 +425,6 @@
                             class="github-icon">&#xf09b;</span></a>
                 </div>
             </div>
-            <div class="footer-copyright">
-                <p>&copy; 2025 Real-Time Forum. All rights reserved.</p>
-            </div>
-        </div>
     </footer>
 </body>
 
