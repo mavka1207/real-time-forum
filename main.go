@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -76,14 +75,6 @@ func main() {
 
 	MakeTables()
 
-	password := "1"
-	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	if err != nil {
-		fmt.Println("Error generating hash:", err)
-		return
-	}
-	fmt.Println(string(hash))
-
 	if len(os.Args) > 1 && os.Args[1] == "fill" {
 		err := fillData(db)
 		if err != nil {
@@ -103,6 +94,17 @@ func main() {
 	mux.HandleFunc("/posts/", handlePostOrComments)
 	mux.HandleFunc("/categories", handleCategories)
 	mux.HandleFunc("/categories/", handlePostsByCategoryID)
+
+	// Serve static files from the "static" directory
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// Serve index.html for the root path
+		if r.URL.Path == "/" {
+			http.ServeFile(w, r, "static/index.html")
+			return
+		}
+		// Serve other static files (e.g., styles.css, forum.js)
+		http.FileServer(http.Dir("static")).ServeHTTP(w, r)
+	})
 
 	// Start server
 	log.Println("Server starting on :8080")
