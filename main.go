@@ -69,6 +69,8 @@ type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
+const DEFAULT_CATEGORY = 1 // If no categories are selected use "General" (id=1) for new post
+
 func main() {
 	db = InitDB()
 	defer db.Close()
@@ -259,10 +261,10 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodGet {
 		rows, err := db.Query(`
-				SELECT p.id, p.authorID, p.title, p.content, p.created_at, p.parent_id
-				FROM posts p
-				WHERE p.parent_id = 0
-				ORDER BY p.created_at DESC`)
+                SELECT p.id, p.authorID, p.title, p.content, p.created_at, p.parent_id
+                FROM posts p
+                WHERE p.parent_id = 0
+                ORDER BY p.created_at DESC`)
 		if err != nil {
 			logError(err)
 			sendError(w, http.StatusInternalServerError, "Database error")
@@ -298,8 +300,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		}
 
 		result, err := db.Exec(`
-				INSERT INTO posts (authorID, title, content, parent_id)
-				VALUES (?, ?, ?, ?)`,
+                INSERT INTO posts (authorID, title, content, parent_id)
+                VALUES (?, ?, ?, ?)`,
 			userID, req.Title, req.Content, req.ParentID)
 		if err != nil {
 			logError(err)
@@ -308,10 +310,16 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		}
 
 		postID, _ := result.LastInsertId()
-		for _, catID := range req.CategoryIDs {
+		// Assign categories; use DEFAULT_CATEGORY if none provided
+		categoryIDs := req.CategoryIDs
+		if len(categoryIDs) == 0 {
+			categoryIDs = []int{DEFAULT_CATEGORY} // Use General (id=1)
+		}
+
+		for _, catID := range categoryIDs {
 			_, err = db.Exec(`
-					INSERT INTO posts_categories (post_id, category_id)
-					VALUES (?, ?)`,
+                    INSERT INTO posts_categories (post_id, category_id)
+                    VALUES (?, ?)`,
 				postID, catID)
 			if err != nil {
 				logError(err)
@@ -546,7 +554,7 @@ func handleCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.Query("SELECT id, name FROM categories ORDER BY name")
+	rows, err := db.Query("SELECT id, name FROM categories ORDER BY id")
 	if err != nil {
 		logError(err)
 		sendError(w, http.StatusInternalServerError, "Database error")

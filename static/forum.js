@@ -13,7 +13,7 @@ const createPostModal = document.getElementById("create-post-modal");
 const commentsModal = document.getElementById("comments-modal");
 const postsContainer = document.querySelector(".posts-container");
 const onlineUsersContainer = document.querySelector(".online-users");
-const authButtons = document.querySelector(".auth-buttons");
+const authInfo = document.getElementById("auth-info");
 const logoutBtn = document.getElementById("logout-btn");
 const tabs = document.querySelector(".tabs");
 
@@ -165,10 +165,7 @@ logoutBtn.addEventListener("click", () => {
     currentUser = null;
     localStorage.removeItem("sessionToken");
     localStorage.removeItem("currentUser");
-    authButtons.innerHTML = `
-        <button id="signup-btn" class="btn btn-primary">Sign Up</button>
-        <button id="login-btn" class="btn btn-primary">Log In</button>
-    `;
+    authInfo.classList.add("hidden")
     postsContainer.innerHTML = "";
     onlineUsersContainer.innerHTML = "";
     showModal(loginModal);
@@ -176,7 +173,9 @@ logoutBtn.addEventListener("click", () => {
 
 // Update Auth UI
 function updateAuthUI() {
-    authButtons.innerHTML = `Logged in as <b>${currentUser}</b> <button id="logout-btn" class="btn btn-primary">Log out</button>`;
+    document.getElementById("")
+    authInfo.classList.remove("hidden")
+    authInfo.innerHTML = `Logged in as <b>${currentUser}</b> <button id="logout-btn" class="btn btn-primary">Log out</button>`;
     document.getElementById("logout-btn").addEventListener("click", () => logoutBtn.click());
 }
 
@@ -235,14 +234,82 @@ function getTagClass(category) {
 }
 
 // Create Post Modal
-document.getElementById("create-post-btn").addEventListener("click", () => {
+document.getElementById("create-post-btn").addEventListener("click", async () => {
     showModal(createPostModal);
-    document.querySelectorAll("#create-post-modal .tag").forEach(tag => {
-        tag.addEventListener("click", () => {
-            tag.classList.toggle("selected");
-        });
-    });
+    await populateCategoryTags();
 });
+
+async function populateCategoryTags() {
+    const tagsContainer = document.getElementById("category-tags");
+    tagsContainer.innerHTML = ""; // Clear existing tags
+
+    const response = await fetchWithAuth(`${API_BASE_URL}/categories`);
+    if (!response.ok) {
+        console.error("Failed to fetch categories");
+        tagsContainer.innerHTML = "<p>Error loading categories</p>";
+        return;
+    }
+    const categories = await response.json();
+
+    categories.forEach(cat => {
+        const tag = document.createElement("span");
+        tag.className = `tag ${getTagClass(cat.name)}`;
+        tag.textContent = cat.name;
+        tag.dataset.categoryId = cat.id;
+        tag.addEventListener("click", toggleTagSelection);
+        tagsContainer.appendChild(tag);
+    });
+}
+
+function toggleTagSelection(e) {
+    e.target.classList.toggle("selected");
+}
+
+document.getElementById("post-submit-btn").addEventListener("click", async () => {
+    const title = document.getElementById("post-title").value;
+    const content = document.getElementById("post-content").value;
+    const selectedCategories = Array.from(document.querySelectorAll("#category-tags .tag.selected"))
+        .map(tag => parseInt(tag.dataset.categoryId))
+        .filter(id => id);
+
+    if (!content) {
+        alert("Post content is required");
+        return;
+    }
+
+    const response = await fetchWithAuth(`${API_BASE_URL}/posts`, {
+        method: "POST",
+        body: JSON.stringify({
+            title: title || "",
+            content,
+            parent_id: 0,
+            categories: selectedCategories
+        })
+    });
+
+    if (response.ok) {
+        hideModal(createPostModal);
+        document.getElementById("post-title").value = "";
+        document.getElementById("post-content").value = "";
+        document.querySelectorAll("#category-tags .tag").forEach(tag => tag.classList.remove("selected"));
+        fetchPosts();
+    } else {
+        const error = await response.json();
+        alert(error.error || "Failed to create post");
+    }
+});
+
+// Ensure getTagClass supports dynamic categories
+function getTagClass(category) {
+    const classes = {
+        "General": "blue",
+        "Help": "green",
+        "News": "violet",
+        "Ads": "red",
+        "Jobs": "orange"
+    };
+    return classes[category] || "blue"; // Default to blue for unknown categories
+}
 
 // Category Filter
 tabs.addEventListener("click", async (e) => {
@@ -302,40 +369,54 @@ async function showCommentsModal(postId) {
         return;
     }
     const post = await postResponse.json();
+
     const commentsResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}/comments`);
     if (!commentsResponse.ok) {
         alert("Failed to fetch comments");
         return;
     }
-    const comments = await commentsResponse.json();
+    const comments = await commentsResponse.json() || []; // Default to empty array if null
 
-    const commentsContainer = commentsModal.querySelector(".comments-container");
-    commentsContainer.innerHTML = `
-        <div class="comment">
-            <div class="comment-header">
-                <span class="comment-author">${post.author_id}</span>
-                <span class="comment-date">${new Date(post.created_at).toLocaleString()}</span>
-            </div>
-            <div class="comment-body">
-                <h3>${post.title || "Post"}</h3>
-                <p>${post.content}</p>
-            </div>
+    // Populate post header
+    const postHeader = commentsModal.querySelector(".post-header");
+    postHeader.innerHTML = `
+        <div class="comment-header">
+            <span class="comment-author">${post.author_id}</span>
+            <span class="comment-date">${new Date(post.created_at).toLocaleString()}</span>
+        </div>
+        <div class="comment-body">
+            <h3>${post.title || "Post"}</h3>
+            <p>${post.content}</p>
         </div>
     `;
-    comments.reverse().forEach(comment => {
-        const commentElement = document.createElement("div");
-        commentElement.className = "comment";
-        commentElement.innerHTML = `
-            <div class="comment-header">
-                <span class="comment-author">${comment.author_id}</span>
-                <span class="comment-date">${new Date(comment.created_at).toLocaleString()}</span>
-            </div>
-            <div class="comment-body">
-                <p>${comment.content}</p>
+
+    // Populate comments
+    const commentsContainer = commentsModal.querySelector(".comments-container");
+    commentsContainer.innerHTML = "";
+    if (comments.length === 0) {
+        commentsContainer.innerHTML = `
+            <div class="comment">
+                <div class="comment-body">
+                    <p>No comments yet. Be the first to comment!</p>
+                </div>
             </div>
         `;
-        commentsContainer.appendChild(commentElement);
-    });
+    } else {
+        comments.reverse().forEach(comment => {
+            const commentElement = document.createElement("div");
+            commentElement.className = "comment";
+            commentElement.innerHTML = `
+                <div class="comment-header">
+                    <span class="comment-author">${comment.author_id}</span>
+                    <span class="comment-date">${new Date(comment.created_at).toLocaleString()}</span>
+                </div>
+                <div class="comment-body">
+                    <p>${comment.content}</p>
+                </div>
+            `;
+            commentsContainer.appendChild(commentElement);
+        });
+    }
 
     showModal(commentsModal);
     document.getElementById("submit-comment-btn").dataset.postId = postId; // Store postId for submission
@@ -344,7 +425,10 @@ async function showCommentsModal(postId) {
 document.getElementById("submit-comment-btn").addEventListener("click", async () => {
     const postId = document.getElementById("submit-comment-btn").dataset.postId;
     const content = document.getElementById("comment-text").value;
-    if (!postId || !content) return;
+    if (!postId || !content) {
+        alert("Comment content is required");
+        return;
+    }
 
     const response = await fetchWithAuth(`${API_BASE_URL}/posts`, {
         method: "POST",
