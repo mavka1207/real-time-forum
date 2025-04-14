@@ -15,9 +15,11 @@
     --text-muted: #999;
     --bg-light: #fff;
     --bg-muted: #f5f6f7;
+    --bg-neutral: #fafafa;
     --border-light: #e2e2e2;
     --border-muted: #ddd;
     --shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1); /* Added for modal */
     --radius: 6px;
     --radius-lg: 12px;
     --spacing-sm: 10px;
@@ -30,7 +32,7 @@ body {
     background-color: var(--bg-muted);
     color: var(--text-dark);
     line-height: 1.6;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
@@ -63,13 +65,14 @@ body {
     gap: var(--spacing-sm);
 }
 
+/* ===== Buttons ===== */
 .btn {
     padding: 8px 16px;
     font-size: 0.9rem;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.1s;
 }
 
 .btn-primary {
@@ -79,6 +82,7 @@ body {
 
 .btn-primary:hover {
     background-color: var(--primary-hover);
+    transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -97,28 +101,44 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.6); /* Slightly darker overlay */
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 1000;
 }
 
 .modal-content {
     background-color: var(--bg-light);
     padding: var(--spacing-md);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-    position: relative;
-    max-width: 400px;
+    box-shadow: var(--shadow-md); /* Deeper shadow for modal */
+    max-width: 600px;
     width: 90%;
+    max-height: 90vh;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    position: relative;
 }
 
-.modal h2 {
-    margin-bottom: 16px;
-    text-align: center;
-    color: var(--text-dark);
+.close-btn {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
 }
 
+.close-btn:hover {
+    color: var(--primary-color);
+}
+
+/* Modal Form Elements */
 .modal-content input,
 .modal-content select,
 .modal-content textarea {
@@ -126,33 +146,229 @@ body {
     margin: var(--spacing-sm) 0;
     padding: var(--spacing-sm);
     font-size: 1rem;
-    border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
     font-family: inherit;
+    transition: border-color 0.2s;
 }
 
 .modal-content textarea {
-    min-height: 150px;
     resize: vertical;
 }
 
-.close-btn {
-    position: absolute;
-    top: 8px;
-    right: 12px;
-    font-size: 1.5rem;
-    cursor: pointer;
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
 }
 
-.modal span {
-    color: var(--primary-color);
-    cursor: pointer;
+/* Comments Modal */
+#comments-modal .post-header {
+    background: linear-gradient(to bottom, #f9f9f9, #ffffff); /* Subtle gradient */
+    padding: var(--spacing-md);
+    margin: calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0; /* Full width */
+    border-bottom: 2px solid var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0; /* Rounded top corners */
+}
+
+#comments-modal .post-header .comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+#comments-modal .post-header .comment-author {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+#comments-modal .post-header .comment-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+#comments-modal .post-header h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--text-dark);
+    line-height: 1.3;
+}
+
+#comments-modal .post-header p {
+    font-size: 1rem;
+    margin: 0;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+#comments-modal .comments-container {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: var(--spacing-sm);
+    background-color: var(--bg-light);
+    border-radius: var(--radius);
+}
+
+#comments-modal .comments-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+#comments-modal .comments-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#comments-modal .comments-container::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+#comments-modal .comments-container::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
+}
+
+#comments-modal .comment {
+    background-color: var(--bg-muted);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius);
+    margin-bottom: var(--spacing-sm);
+    transition: transform 0.1s;
+}
+
+#comments-modal .comment:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+#comments-modal .comment:last-child {
+    margin-bottom: 0;
+}
+
+#comments-modal .comment .comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+#comments-modal .comment .comment-author {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+#comments-modal .comment .comment-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+#comments-modal .comment .comment-body p {
+    font-size: 0.95rem;
+    margin: 0;
+    color: var(--text-dark);
+    line-height: 1.5;
+}
+
+#comments-modal .add-comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+#comments-modal .add-comment textarea {
+    min-height: 80px;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    background-color: #f9f9f9;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#comments-modal .add-comment textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(240, 140, 90, 0.1);
+}
+
+#comments-modal .add-comment button {
+    align-self: flex-end;
+    padding: 10px 20px;
     font-weight: 500;
+    border-radius: var(--radius);
+}
+
+/* ===== Tags ===== */
+.tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s, border 0.2s;
+}
+
+.tag.selected {
+    border: 2px solid var(--primary-color);
+    font-weight: bold;
+}
+
+.tag.blue {
+    background-color: #e6f7ff;
+    color: #1890ff;
+}
+
+.tag.green {
+    background-color: #e6fffa;
+    color: #13c2c2;
+}
+
+.tag.violet {
+    background-color: #f5e8ff;
+    color: #722ed1;
+}
+
+.tag.red {
+    background-color: #fff7e6;
+    color: #f10606;
+}
+
+.tag.orange {
+    background-color: #fff7e6;
+    color: #faad14;
+}
+
+.tag.blue.selected {
+    background-color: #b3e5ff;
+}
+
+.tag.green.selected {
+    background-color: #b3fff0;
+}
+
+.tag.violet.selected {
+    background-color: #e6ccff;
+}
+
+.tag.red.selected {
+    background-color: #ffd9b3;
+}
+
+.tag.orange.selected {
+    background-color: #ffe6b3;
 }
 
 /* ===== Forum Layout ===== */
 main {
-    flex: 1 0 auto;
+    flex: 1;
     display: flex;
     justify-content: center;
 }
@@ -179,7 +395,6 @@ main {
     gap: var(--spacing-md);
     overflow-y: auto;
     max-height: calc(100vh - 280px);
-    padding-right: 5px;
 }
 
 .posts-container::-webkit-scrollbar,
@@ -239,24 +454,6 @@ main {
     margin-top: 15px;
 }
 
-.tags {
-    display: flex;
-    gap: 8px;
-}
-
-.tag {
-    padding: 4px 10px;
-    border-radius: 16px;
-    font-size: 0.8rem;
-    font-weight: 500;
-}
-
-.tag.blue { background-color: #e6f7ff; color: #1890ff; }
-.tag.green { background-color: #e6fffa; color: #13c2c2; }
-.tag.violet { background-color: #f5e8ff; color: #722ed1; }
-.tag.red { background-color: #fff7e6; color: #f10606; }
-.tag.orange { background-color: #fff7e6; color: #faad14; }
-
 /* ===== Tabs ===== */
 .tabs {
     display: flex;
@@ -309,7 +506,7 @@ main {
     width: 100%;
     padding: 8px 12px;
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius);
     font-size: 0.9rem;
 }
 
@@ -319,7 +516,6 @@ main {
     gap: var(--spacing-sm);
     overflow-y: auto;
     flex: 1;
-    padding-right: 5px;
 }
 
 .user-item {
@@ -373,15 +569,20 @@ main {
     margin-left: 5px;
 }
 
-.user-item.online .user-name::after { background-color: #4caf50; }
-.user-item.offline .user-name::after { background-color: #ccc; }
+.user-item.online .user-name::after {
+    background-color: #4caf50;
+}
+
+.user-item.offline .user-name::after {
+    background-color: #ccc;
+}
 
 /* ===== Chat Modal ===== */
 .chat-modal-content {
     display: flex;
     flex-direction: column;
     height: 500px;
-    width: 400px;
+    max-width: 400px;
     padding: 0;
 }
 
@@ -390,7 +591,7 @@ main {
     justify-content: space-between;
     align-items: center;
     padding: 15px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border-light);
 }
 
 .chat-user {
@@ -402,8 +603,13 @@ main {
     font-size: 0.8rem;
 }
 
-.user-status.online { color: #4caf50; }
-.user-status.offline { color: var(--text-muted); }
+.user-status.online {
+    color: #4caf50;
+}
+
+.user-status.offline {
+    color: var(--text-muted);
+}
 
 .chat-messages {
     flex: 1;
@@ -420,8 +626,13 @@ main {
     max-width: 70%;
 }
 
-.message.sent { align-self: flex-end; }
-.message.received { align-self: flex-start; }
+.message.sent {
+    align-self: flex-end;
+}
+
+.message.received {
+    align-self: flex-start;
+}
 
 .message-content {
     padding: var(--spacing-sm);
@@ -451,7 +662,7 @@ main {
     display: flex;
     flex-direction: column;
     padding: 15px;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--border-light);
     gap: var(--spacing-sm);
 }
 
@@ -459,66 +670,10 @@ main {
     width: 100%;
     padding: var(--spacing-sm);
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius);
     resize: none;
     min-height: 40px;
     line-height: 20px;
-    font-family: inherit;
-}
-
-/* ===== Comments Modal ===== */
-.comments-container {
-    max-height: 300px;
-    overflow-y: auto;
-    margin-bottom: 15px;
-    border: 1px solid #eee;
-    border-radius: 4px;
-    padding: var(--spacing-sm);
-}
-
-.comment {
-    margin-bottom: 15px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #eee;
-}
-
-.comment:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-.comment-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 5px;
-    font-size: 0.85rem;
-}
-
-.comment-author {
-    font-weight: bold;
-    color: var(--text-dark);
-}
-
-.comment-date {
-    color: #888;
-}
-
-.comment-body p {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-.add-comment {
-    display: flex;
-    flex-direction: column;
-}
-
-.add-comment textarea {
-    width: 100%;
-    min-height: 80px;
-    margin-bottom: var(--spacing-sm);
 }
 
 /* ===== Footer ===== */
@@ -530,24 +685,10 @@ main {
     box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.05);
 }
 
-.footer-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
 .footer-creators {
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.footer-creators p {
-    font-weight: 500;
-    margin: 0 var(--spacing-sm) 0 0;
-    color: #444;
 }
 
 .creator-links {
@@ -569,7 +710,7 @@ main {
 }
 
 .github-icon {
-    font-family: 'FontAwesome';
+    font-family: "FontAwesome";
     margin-left: 5px;
 }
 
@@ -582,7 +723,20 @@ main {
 
     .category-column,
     .chat-sidebar {
-        width: 100%;
         max-width: none;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: var(--spacing-sm);
+    }
+
+    #comments-modal .post-header {
+        margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
+        padding: var(--spacing-sm);
+    }
+
+    #comments-modal .comments-container {
+        padding: var(--spacing-sm);
     }
 }

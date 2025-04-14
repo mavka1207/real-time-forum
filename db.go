@@ -49,7 +49,6 @@ func MakeTables() {
 		CREATE TABLE IF NOT EXISTS posts (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			base_id INTEGER DEFAULT 0,
-			author TEXT NOT NULL,
 			authorID TEXT,
 			title TEXT DEFAULT '',
 			content TEXT NOT NULL,
