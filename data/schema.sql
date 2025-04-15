@@ -1,7 +1,6 @@
 CREATE TABLE posts (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			base_id INTEGER DEFAULT 0,
-			author TEXT NOT NULL,
 			authorID TEXT,
 			title TEXT DEFAULT '',
 			content TEXT NOT NULL,
@@ -45,7 +44,6 @@ CREATE TABLE users (
 CREATE TABLE sessions (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id TEXT NOT NULL,
-		username TEXT,
 		session_token TEXT UNIQUE NOT NULL,
 		expires_at DATETIME NOT NULL,
 		FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
