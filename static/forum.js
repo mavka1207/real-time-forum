@@ -1,5 +1,5 @@
 // Base URL for API
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = '.';
 
 // Session token storage
 let sessionToken = localStorage.getItem("sessionToken") || null;
@@ -380,14 +380,11 @@ async function showCommentsModal(postId) {
     // Populate post header
     const postHeader = commentsModal.querySelector(".post-header");
     postHeader.innerHTML = `
-        <div class="comment-header">
-            <span class="comment-author">${post.author_id}</span>
-            <span class="comment-date">${new Date(post.created_at).toLocaleString()}</span>
-        </div>
-        <div class="comment-body">
-            <h3>${post.title || "Post"}</h3>
-            <p>${post.content}</p>
-        </div>
+
+                <h3>${post.title}</h3>
+                <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
+                <p>${post.content}</p>
+
     `;
 
     // Populate comments

@@ -163,12 +163,13 @@ body {
 
 /* Comments Modal */
 #comments-modal .post-header {
-    background: linear-gradient(to bottom, #f9f9f9, #ffffff); /* Subtle gradient */
-    padding: var(--spacing-md);
-    margin: calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0; /* Full width */
-    border-bottom: 2px solid var(--primary-color);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0; /* Rounded top corners */
+    /* background: linear-gradient(to bottom, #f9f9f9, #ffffff); */
+    margin: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    /* margin: calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0;  */  /* Full width */
+    border-bottom: 1px solid var(--text-light);
+    /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;  */
 }
 
 #comments-modal .post-header .comment-header {
@@ -187,6 +188,12 @@ body {
 #comments-modal .post-header .comment-date {
     font-size: 0.85rem;
     color: var(--text-muted);
+}
+
+#comments-modal .comment-post-info {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 var(--spacing-md) 0;
 }
 
 #comments-modal .post-header h3 {
