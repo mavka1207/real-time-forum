@@ -109,7 +109,7 @@ func main() {
 	})
 
 	// Start server
-	log.Println("Server starting on :8080")
+	log.Println("Server starting on http://localhost:8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatal("Server failed to start:", err)
 	}

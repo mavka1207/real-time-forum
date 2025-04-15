@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments Modal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Modal Trigger (for demo purposes, can be linked to the Comments button) -->
+    <button onclick="document.getElementById('commentsModal').style.display='block'">Open Comments</button>
+
+    <!-- Modal Structure -->
+    <div id="commentsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            
+            <!-- Original Post -->
+            <div class="original-post">
+                <h3>A new test</h3>
+                <p>post for test. I _m at home.</p>
+                <div class="tags">
+                    <span class="tag general">GENERAL</span>
+                    <span class="tag help">Help</span>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h4>Comments</h4>
+                <div class="comments-list">
+                    <div class="comment">
+                        <div class="comment-header">
+                            <span class="user">John Doe</span>
+                            <span class="timestamp">12:30</span>
+                        </div>
+                        <p>Hey, how are you?</p>
+                    </div>
+                    <div class="comment">
+                        <div class="comment-header">
+                            <span class="user">John Doe</span>
+                            <span class="timestamp">12:30</span>
+                        </div>
+                        <p>Hey, how are you?</p>
+                    </div>
+                    <!-- Add more comments as needed -->
+                </div>
+            </div>
+
+            <!-- Add Comment Form -->
+            <div class="add-comment">
+                <textarea placeholder="Write a comment..." rows="3"></textarea>
+                <button class="post-comment-btn">Post Comment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Close the modal when the user clicks on <span> (x)
+        document.querySelector('.close').onclick = function() {
+            document.getElementById('commentsModal').style.display = 'none';
+        }
+
+        // Close the modal when the user clicks outside of it
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('commentsModal')) {
+                document.getElementById('commentsModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
