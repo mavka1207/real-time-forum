@@ -122,9 +122,11 @@ document.getElementById("login-confirm-btn").addEventListener("click", async () 
         const data = await response.json();
 
         if (response.ok) {
-            // Store session token
+            // Store session token and user
             sessionToken = data.session_token;
+            currentUser = identifier;
             localStorage.setItem("sessionToken", sessionToken);
+            localStorage.setItem("currentUser", currentUser);
             
             // Hide login modal and show forum
             hideModal(loginModal);
@@ -208,8 +210,31 @@ logoutBtn.addEventListener("click", () => {
 // Update Auth UI
 function updateAuthUI() {
     if (sessionToken) {
-        // Show authenticated UI
+        // Show authenticated UI with username
         authInfo.classList.remove("hidden");
+        authInfo.innerHTML = `
+            <span class="user-welcome">Welcome, ${currentUser}</span>
+            <button id="logout-btn" class="btn btn-primary">Log out</button>
+        `;
+        
+        // Re-attach logout handler
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            // Clear session data
+            sessionToken = null;
+            currentUser = null;
+            localStorage.removeItem("sessionToken");
+            localStorage.removeItem("currentUser");
+            
+            // Clear content and hide elements
+            postsContainer.innerHTML = "";
+            onlineUsersContainer.innerHTML = "";
+            forumContainer.classList.add("hidden");
+            authInfo.classList.add("hidden");
+            
+            // Show login modal
+            showModal(loginModal);
+        });
+
         forumContainer.classList.remove("hidden");
         loginModal.classList.add("hidden");
         registerModal.classList.add("hidden");

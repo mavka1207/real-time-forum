@@ -760,3 +760,17 @@ main {
     }
 }
 
+.user-welcome {
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    margin-right: var(--spacing-md);
+}
+
+#auth-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+
+
