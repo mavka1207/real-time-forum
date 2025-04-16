@@ -79,7 +79,7 @@ body {
     transition: background-color 0.2s, transform 0.1s;
 } 
 
-.centered-btn {
+/* .centered-btn {
     display: flex;
     flex-direction: column; 
     gap: var(--spacing-sm);
@@ -92,12 +92,12 @@ body {
     transition: background-color 0.2s, transform 0.1s;
     background-color: var(--primary-color);
     color: var(--bg-light);
-}
+} */
 
-.centered-btn:hover {
+/* .centered-btn:hover {
     background-color: var(--primary-hover);
     transform: translateY(-1px);
-}
+} */
 
 
 .btn-primary {
@@ -145,7 +145,7 @@ body {
     height: auto;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
     position: relative;
 }
 
