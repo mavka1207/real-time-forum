@@ -59,13 +59,6 @@ body {
     align-items: center;
 }
 
- /* .auth-buttons {
-    align-self: flex-end;
-    padding: 10px 20px;
-    font-weight: 500;
-    border-radius: var(--radius);
-}  */
-
 /* ===== Buttons ===== */
  .btn {
     flex-direction: column; 
@@ -78,27 +71,6 @@ body {
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s;
 } 
-
-/* .centered-btn {
-    display: flex;
-    flex-direction: column; 
-    gap: var(--spacing-sm);
-    padding: 10px 20px;
-    font-weight: 500;
-    border: none;
-    align-self: center; 
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background-color 0.2s, transform 0.1s;
-    background-color: var(--primary-color);
-    color: var(--bg-light);
-} */
-
-/* .centered-btn:hover {
-    background-color: var(--primary-hover);
-    transform: translateY(-1px);
-} */
-
 
 .btn-primary {
     background-color: var(--primary-color);
@@ -149,6 +121,11 @@ body {
     position: relative;
 }
 
+.modal-content {
+    width: 95%;
+    padding: var(--spacing-sm);
+}
+
 .close-btn {
     position: absolute;
     top: 12px;
@@ -189,13 +166,9 @@ body {
 
 /* Comments Modal */
 #comments-modal .post-header {
-    /* background: linear-gradient(to bottom, #f9f9f9, #ffffff); */
     margin: var(--spacing-sm);
     padding-bottom: var(--spacing-sm);
-    /* margin: calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0;  */  /* Full width */
     border-bottom: 1px solid var(--text-light);
-    /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;  */
 }
 
 #comments-modal .post-header .comment-header {
@@ -332,8 +305,6 @@ body {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(240, 140, 90, 0.1);
 }
-
-
 
 /* ===== Tags ===== */
 .tags {
@@ -759,11 +730,6 @@ main {
     .category-column,
     .chat-sidebar {
         max-width: none;
-    }
-
-    .modal-content {
-        width: 95%;
-        padding: var(--spacing-sm);
     }
 
     #comments-modal .post-header {
