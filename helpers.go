@@ -14,12 +14,23 @@ import (
 
 // Helper Functions
 func authenticate(w http.ResponseWriter, r *http.Request) (string, bool) {
-	authHeader := r.Header.Get("Authorization")
-	if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
-		sendError(w, http.StatusUnauthorized, "Authorization header missing or invalid")
-		return "", false
+	var sessionToken string
+
+	if strings.HasPrefix(r.URL.Path, "/ws") {
+		query := r.URL.Query()
+		sessionToken = query.Get("token")
+		if sessionToken == "" {
+			sendError(w, http.StatusUnauthorized, "Missing token")
+			return "", false
+		}
+	} else {
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+			sendError(w, http.StatusUnauthorized, "Authorization header missing or invalid")
+			return "", false
+		}
+		sessionToken = strings.TrimPrefix(authHeader, "Bearer ")
 	}
-	sessionToken := strings.TrimPrefix(authHeader, "Bearer ")
 
 	var userID string
 	var expiresAtStr string

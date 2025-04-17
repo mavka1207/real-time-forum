@@ -1,4 +1,5 @@
-const ws = new WebSocket('ws://localhost:8080/ws');
+const sessionToken = localStorage.getItem('sessionToken'); // Получаем токен
+const ws = new WebSocket(`ws://localhost:8080/ws?token=${encodeURIComponent(sessionToken)}`);
 const chat = document.getElementById('chat');
 const messageInput = document.getElementById('message');
 const sendButton = document.getElementById('send');

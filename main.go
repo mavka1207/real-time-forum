@@ -46,9 +46,19 @@ func main() {
 			http.ServeFile(w, r, "static/index.html")
 			return
 		}
+		if r.URL.Path == "/test.html" {
+			http.ServeFile(w, r, "static/test.html")
+			return
+		}
+		if r.URL.Path == "/favicon.ico" {
+			http.ServeFile(w, r, "static/favicon.ico")
+			return
+		}
 		// Serve other static files (e.g., styles.css, forum.js)
 		http.FileServer(http.Dir("static")).ServeHTTP(w, r)
 	})
+
+	go handleMessages()
 
 	// Start server
 	log.Println("Server starting on http://localhost:8080")
@@ -56,5 +66,4 @@ func main() {
 		log.Fatal("Server failed to start:", err)
 	}
 
-	go handleMessages()
 }

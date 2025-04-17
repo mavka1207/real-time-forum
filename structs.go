@@ -1,5 +1,7 @@
 package main
 
+import "github.com/gorilla/websocket"
+
 // Models for JSON responses and requests
 type User struct {
 	ID         string `json:"id"` // Nickname (e.g., "john123")
@@ -51,4 +53,9 @@ type SessionResponse struct {
 
 type ErrorResponse struct {
 	Error string `json:"error"`
+}
+
+type Client struct {
+	Conn *websocket.Conn
+	Id string
 }
