@@ -16,6 +16,12 @@ func main() {
 	db = InitDB()
 	defer db.Close()
 
+	// Set all users to offline on startup
+	_, err := db.Exec("UPDATE users SET is_online = 0")
+	if err != nil {
+		log.Fatal("Failed to set users offline:", err)
+	}
+
 	MakeTables()
 
 	if len(os.Args) > 1 && os.Args[1] == "fill" {
@@ -25,7 +31,6 @@ func main() {
 		}
 	}
 
-	// Set up router
 	mux := http.NewServeMux()
 
 	// Public endpoints
@@ -37,11 +42,12 @@ func main() {
 	mux.HandleFunc("/posts/", handlePostOrComments)
 	mux.HandleFunc("/categories", handleCategories)
 	mux.HandleFunc("/categories/", handlePostsByCategoryID)
-	mux.HandleFunc("/ws", handleConnections) // websocket for Live Chat
+	mux.HandleFunc("/messages", handleMessages)	
+	mux.HandleFunc("/users", handleUsers)
+	mux.HandleFunc("/ws", handleConnections)
 
-	// Serve static files from the "static" directory
+	// Serve static files
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		// Serve index.html for the root path
 		if r.URL.Path == "/" {
 			http.ServeFile(w, r, "static/index.html")
 			return
@@ -54,16 +60,13 @@ func main() {
 			http.ServeFile(w, r, "static/favicon.ico")
 			return
 		}
-		// Serve other static files (e.g., styles.css, forum.js)
 		http.FileServer(http.Dir("static")).ServeHTTP(w, r)
 	})
 
-	go handleMessages()
+	go handleWSMessages()
 
-	// Start server
 	log.Println("Server starting on http://localhost:8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatal("Server failed to start:", err)
 	}
-
 }
