@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -58,7 +59,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sendJSON(w, http.StatusOK, SessionResponse{SessionToken: sessionToken})
+	sendJSON(w, http.StatusOK, SessionResponse{SessionToken: sessionToken, UserID: userID})
 }
 
 // Registration Handler
@@ -519,4 +520,113 @@ func handlePostsByCategoryID(w http.ResponseWriter, r *http.Request) {
 		posts = append(posts, p)
 	}
 	sendJSON(w, http.StatusOK, posts)
+}
+
+// api.go
+// Add to existing file
+
+func handleMessages(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+
+	userID, ok := authenticate(w, r)
+	if !ok {
+		return
+	}
+
+	otherUserID := r.URL.Query().Get("other_user_id")
+	if otherUserID == "" {
+		sendError(w, http.StatusBadRequest, "Missing other_user_id")
+		return
+	}
+
+	offsetStr := r.URL.Query().Get("offset")
+	offset, err := strconv.Atoi(offsetStr)
+	if err != nil || offset < 0 {
+		offset = 0
+	}
+
+	limit := 10 // Fetch 10 messages at a time
+
+	var mutex sync.Mutex
+	mutex.Lock()
+	rows, err := db.Query(`
+        SELECT id, sender_id, receiver_id, content, timestamp, is_read
+        FROM messages
+        WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
+        ORDER BY timestamp DESC
+        LIMIT ? OFFSET ?`,
+		userID, otherUserID, otherUserID, userID, limit, offset)
+	if err != nil {
+		logError(err)
+		mutex.Unlock()
+		sendError(w, http.StatusInternalServerError, "Database error")
+		return
+	}
+	defer rows.Close()
+
+	var messages []Message
+	for rows.Next() {
+		var m Message
+		if err := rows.Scan(&m.ID, &m.SenderID, &m.ReceiverID, &m.Content, &m.Timestamp, &m.IsRead); err != nil {
+			logError(err)
+			continue
+		}
+		messages = append(messages, m)
+	}
+	mutex.Unlock()
+
+	// Mark messages as read
+	mutex.Lock()
+	_, err = db.Exec(`
+        UPDATE messages
+        SET is_read = 1
+        WHERE sender_id = ? AND receiver_id = ? AND is_read = 0`,
+		otherUserID, userID)
+	if err != nil {
+		logError(err)
+	}
+	mutex.Unlock()
+
+	sendJSON(w, http.StatusOK, messages)
+}
+
+// api.go
+// Add to existing file
+
+func handleUsers(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+
+	_, ok := authenticate(w, r)
+	if !ok {
+		return
+	}
+
+	var mutex sync.Mutex
+	mutex.Lock()
+	rows, err := db.Query("SELECT id, is_online FROM users")
+	if err != nil {
+		logError(err)
+		mutex.Unlock()
+		sendError(w, http.StatusInternalServerError, "Database error")
+		return
+	}
+	defer rows.Close()
+
+	var users []User
+	for rows.Next() {
+		var u User
+		if err := rows.Scan(&u.ID, &u.Isonline); err != nil {
+			logError(err)
+			continue
+		}
+		users = append(users, u)
+	}
+	mutex.Unlock()
+	sendJSON(w, http.StatusOK, users)
 }

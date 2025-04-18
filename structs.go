@@ -4,10 +4,11 @@ import "github.com/gorilla/websocket"
 
 // Models for JSON responses and requests
 type User struct {
-	ID         string `json:"id"` // Nickname (e.g., "john123")
+	ID         string `json:"id"` // Nickname (e.g., "user01")
 	Email      string `json:"email"`
 	Firstname  string `json:"firstname"`
 	Secondname string `json:"secondname"`
+	Isonline   string `json:"is_online"`
 }
 
 type Post struct {
@@ -49,13 +50,37 @@ type PostRequest struct {
 
 type SessionResponse struct {
 	SessionToken string `json:"session_token"`
+	UserID       string `json:"user_id"`
 }
 
 type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
+// Message represents a chat message stored in the database
+type Message struct {
+	ID         int    `json:"id"`
+	SenderID   string `json:"sender_id"`
+	ReceiverID string `json:"receiver_id"`
+	Content    string `json:"content"`
+	Timestamp  string `json:"timestamp"`
+	IsRead     bool   `json:"is_read"`
+}
+
+// WebSocketMessage represents messages sent over WebSocket
+type WebSocketMessage struct {
+	Type       string `json:"type"` // e.g., "message", "typing", "user_status"
+	SenderID   string `json:"sender_id"`
+	ReceiverID string `json:"receiver_id"`
+	Content    string `json:"content,omitempty"`
+	Timestamp  string `json:"timestamp,omitempty"`
+	UserID     string `json:"user_id,omitempty"` // For user status updates
+	Online     bool   `json:"online,omitempty"`
+}
+
+// Client represents a WebSocket client
 type Client struct {
 	Conn *websocket.Conn
-	Id string
+	ID   string // UserID
+	Send chan WebSocketMessage
 }

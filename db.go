@@ -104,7 +104,6 @@ func MakeTables() {
 			firstname TEXT NOT NULL,
 			secondname TEXT NOT NULL,
     		is_online BOOLEAN NOT NULL DEFAULT 0,
-    		last_seen DATETIME,
 			password TEXT NOT NULL,  -- Hashed passwords
 			created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 		);`

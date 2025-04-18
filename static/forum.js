@@ -1,3 +1,4 @@
+// forum.js
 // Base URL for API
 const API_BASE_URL = '.';
 
@@ -5,17 +6,33 @@ const API_BASE_URL = '.';
 let sessionToken = localStorage.getItem("sessionToken") || null;
 let currentUser = localStorage.getItem("currentUser") || null;
 
+// WebSocket
+let ws = null;
+
 // DOM Elements
 const loginModal = document.getElementById("login-modal");
 const forumContainer = document.getElementById("forum-container");
 const registerModal = document.getElementById("register-modal");
 const createPostModal = document.getElementById("create-post-modal");
 const commentsModal = document.getElementById("comments-modal");
+const chatModal = document.getElementById("chat-modal");
 const postsContainer = document.querySelector(".posts-container");
 const onlineUsersContainer = document.querySelector(".online-users");
 const authInfo = document.getElementById("auth-info");
 const logoutBtn = document.getElementById("logout-btn");
 const tabs = document.querySelector(".tabs");
+const chatMessages = document.getElementById("chat-messages");
+const messageInput = document.getElementById("message-input");
+const sendMessageBtn = document.getElementById("send-message-btn");
+const chatRecipientName = document.getElementById("chat-recipient-name");
+
+// Chat state
+let currentChatUser = null;
+let messagesOffset = 0;
+let isLoadingMessages = false;
+let typingTimeout = null;
+let usersList = [];
+let newMessages = new Set();
 
 // Utility Functions
 function showModal(modal) {
@@ -37,6 +54,286 @@ function fetchWithAuth(url, options = {}) {
     });
 }
 
+// Throttle function
+function throttle(func, limit) {
+    let inThrottle;
+    return function (...args) {
+        if (!inThrottle) {
+            func.apply(this, args);
+            inThrottle = true;
+            setTimeout(() => inThrottle = false, limit);
+        }
+    };
+}
+
+// Initialize WebSocket
+function initWebSocket() {
+    if (!sessionToken) return;
+    ws = new WebSocket(`ws://${window.location.host}/ws?token=${sessionToken}`);
+
+    ws.onopen = () => {
+        console.log("WebSocket connected");
+        fetchOnlineUsers();
+    };
+
+    ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        switch (msg.type) {
+            case "message":
+                handleIncomingMessage(msg);
+                break;
+            case "typing":
+                handleTypingIndicator(msg);
+                break;
+            case "user_status":
+                handleUserStatus(msg);
+                break;
+        }
+    };
+
+    ws.onclose = () => {
+        console.log("WebSocket disconnected");
+        setTimeout(initWebSocket, 5000); // Reconnect after 5s
+    };
+}
+
+// Handle incoming messages
+function handleIncomingMessage(msg) {
+    if (msg.sender_id === currentChatUser || msg.receiver_id === currentChatUser) {
+        // Update chat if open
+        if (chatModal.classList.contains("hidden")) {
+            newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
+            updateOnlineUsers();
+        } else {
+            appendMessage(msg);
+            // Mark as read if receiver
+            if (msg.receiver_id === currentUser) {
+                fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${msg.sender_id}`);
+            }
+        }
+    } else {
+        newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
+        updateOnlineUsers();
+    }
+
+    // Update sorting
+    updateUserLastMessageTime(msg.sender_id, msg.receiver_id, msg.timestamp);
+}
+
+// Handle typing indicator
+function handleTypingIndicator(msg) {
+    if (msg.sender_id === currentChatUser && msg.receiver_id === currentUser) {
+        const typingIndicator = chatMessages.querySelector(".typing-indicator");
+        if (!typingIndicator) {
+            const indicator = document.createElement("div");
+            indicator.className = "typing-indicator";
+            indicator.textContent = `${msg.sender_id} is typing...`;
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            const indicator = chatMessages.querySelector(".typing-indicator");
+            if (indicator) indicator.remove();
+        }, 2000);
+    }
+}
+
+// Handle user status updates
+function handleUserStatus(msg) {
+    const userIndex = usersList.findIndex(u => u.id === msg.user_id);
+    if (msg.online && userIndex === -1) {
+        usersList.push({
+            id: msg.user_id,
+            online: true,
+            lastMessageTime: null
+        });
+    } else if (!msg.online && userIndex !== -1) {
+        usersList.splice(userIndex, 1);
+    } else if (msg.online && userIndex !== -1) {
+        usersList[userIndex].online = true;
+    }
+    updateOnlineUsers();
+}
+
+// Update user last message time for sorting
+function updateUserLastMessageTime(senderID, receiverID, timestamp) {
+    const otherUser = senderID === currentUser ? receiverID : senderID;
+    const userIndex = usersList.findIndex(u => u.id === otherUser);
+    if (userIndex !== -1) {
+        usersList[userIndex].lastMessageTime = timestamp;
+        updateOnlineUsers();
+    }
+}
+
+// Fetch and display online users
+async function fetchOnlineUsers() {
+    const response = await fetchWithAuth(`${API_BASE_URL}/users`);
+    if (!response.ok) {
+        console.error("Failed to fetch users");
+        return;
+    }
+    const allUsers = await response.json();
+    
+    // Filter users based on online status from WebSocket
+    usersList = allUsers.map(user => ({
+        id: user.id,
+        online: user.is_online === "true" ? true : false,
+        lastMessageTime: null
+    }));
+
+    // Fetch last message times
+    for (let user of usersList) {
+        const response = await fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${user.id}&offset=0`);
+        if (response.ok) {
+            const messages = await response.json();
+            if (messages && messages.length > 0) {
+                user.lastMessageTime = messages[0].timestamp;
+            }
+        }
+    }
+
+    updateOnlineUsers();
+}
+
+// Update online users display
+function updateOnlineUsers() {
+    // Sort users: by last message time (descending), then alphabetically
+    usersList.sort((a, b) => {
+        if (a.lastMessageTime && b.lastMessageTime) {
+            return new Date(b.lastMessageTime) - new Date(a.lastMessageTime);
+        } else if (a.lastMessageTime) {
+            return -1;
+        } else if (b.lastMessageTime) {
+            return 1;
+        } else {
+            return a.id.localeCompare(b.id);
+        }
+    });
+
+    onlineUsersContainer.innerHTML = "";
+    usersList.forEach(user => {
+        const userElement = document.createElement("div");
+        userElement.className = `user-item ${user.online ? "online" : "offline"}`;
+        userElement.setAttribute("data-user-id", user.id);
+        const timeStr = user.lastMessageTime
+            ? new Date(user.lastMessageTime).toLocaleString()
+            : "";
+        userElement.innerHTML = `
+            <div class="user-avatar">👤</div>
+            <div class="user-info">
+                <div class="user-name">${user.id}${
+                    newMessages.has(user.id) ? '<span class="new-message-icon"></span>' : ''
+                }</div>
+                <div class="last-message"></div>
+            </div>
+            <div class="message-time">${timeStr}</div>
+        `;
+        userElement.addEventListener("click", () => openChatModal(user.id));
+        onlineUsersContainer.appendChild(userElement);
+    });
+}
+
+// Open chat modal
+async function openChatModal(userID) {
+    currentChatUser = userID;
+    newMessages.delete(userID);
+    chatRecipientName.textContent = userID;
+    chatMessages.innerHTML = "";
+    messagesOffset = 0;
+    isLoadingMessages = false;
+
+    // Update user status
+    const user = usersList.find(u => u.id === userID);
+    const statusEl = chatModal.querySelector(".user-status");
+    statusEl.textContent = user && user.online ? "Online" : "Offline";
+    statusEl.className = `user-status ${user && user.online ? "online" : "offline"}`;
+
+    await loadMessages(userID);
+    showModal(chatModal);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Mark messages as read
+    fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${userID}`);
+}
+
+// Load messages with pagination
+async function loadMessages(userID, prepend = false) {
+    if (isLoadingMessages) return;
+    isLoadingMessages = true;
+
+    const response = await fetchWithAuth(
+        `${API_BASE_URL}/messages?other_user_id=${userID}&offset=${messagesOffset}`
+    );
+    if (!response.ok) {
+        console.error("Failed to fetch messages");
+        isLoadingMessages = false;
+        return;
+    }
+    const messages = await response.json();
+
+    messages.reverse().forEach(msg => appendMessage(msg, prepend));
+    messagesOffset += messages.length;
+
+    if (prepend && messages.length > 0) {
+        chatMessages.scrollTop = chatMessages.firstChild.offsetHeight;
+    } else if (!prepend) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    isLoadingMessages = false;
+}
+
+// Append message to chat
+function appendMessage(msg, prepend = false) {
+    const messageElement = document.createElement("div");
+    const isSent = msg.sender_id === currentUser;
+    messageElement.className = `message ${isSent ? "sent" : "received"}`;
+    messageElement.innerHTML = `
+        <div class="message-content">
+            <p>${msg.content}</p>
+        </div>
+        <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+    `;
+    if (prepend) {
+        chatMessages.insertBefore(messageElement, chatMessages.firstChild);
+    } else {
+        chatMessages.appendChild(messageElement);
+    }
+}
+
+// Scroll handler for loading more messages
+chatMessages.addEventListener("scroll", throttle(() => {
+    if (chatMessages.scrollTop < 50 && currentChatUser) {
+        loadMessages(currentChatUser, true);
+    }
+}, 300));
+
+// Send message
+sendMessageBtn.addEventListener("click", () => {
+    const content = messageInput.value.trim();
+    if (!content || !currentChatUser) return;
+
+    const msg = {
+        type: "message",
+        receiver_id: currentChatUser,
+        content,
+        timestamp: new Date().toISOString()
+    };
+    ws.send(JSON.stringify(msg));
+    messageInput.value = "";
+});
+
+// Send typing indicator
+messageInput.addEventListener("input", throttle(() => {
+    if (currentChatUser) {
+        ws.send(JSON.stringify({
+            type: "typing",
+            receiver_id: currentChatUser
+        }));
+    }
+}, 300));
+
 // Check Authentication on Page Load
 document.addEventListener("DOMContentLoaded", async () => {
     if (!sessionToken) {
@@ -46,8 +343,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         forumContainer.classList.remove("hidden");
         updateAuthUI();
         fetchPosts();
-        fetchOnlineUsers();
-        await fetchAndPopulateCategories(); // New function to load categories
+        initWebSocket();
+        await fetchAndPopulateCategories();
     }
 
     // Modal Close Buttons
@@ -55,6 +352,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         btn.addEventListener("click", () => {
             const modalId = btn.getAttribute("data-close");
             hideModal(document.getElementById(modalId));
+            if (modalId === "chat-modal") {
+                currentChatUser = null;
+                chatMessages.innerHTML = "";
+            }
         });
     });
 
@@ -69,6 +370,49 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 });
 
+// Existing functions (fetchAndPopulateCategories, login, register, logout, etc.) remain unchanged
+// Add the following new endpoint for fetching users
+
+// Update Auth UI
+function updateAuthUI() {
+    if (sessionToken) {
+        authInfo.classList.remove("hidden");
+        authInfo.innerHTML = `
+            <span class="user-welcome">Welcome, ${currentUser}</span>
+            <button id="logout-btn" class="btn btn-primary">Log out</button>
+        `;
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            sessionToken = null;
+            currentUser = null;
+            localStorage.removeItem("sessionToken");
+            localStorage.removeItem("currentUser");
+            postsContainer.innerHTML = "";
+            onlineUsersContainer.innerHTML = "";
+            forumContainer.classList.add("hidden");
+            authInfo.classList.add("hidden");
+            const tabsContainer = document.querySelector(".tabs");
+            tabsContainer.innerHTML = '<span class="tab active">All Categories</span><div class="create-post-button"><button id="create-post-btn" class="btn btn-secondary">Create Post</button></div>';
+            showModal(loginModal);
+            hideModal(createPostModal);
+            hideModal(commentsModal);
+            hideModal(registerModal);
+            if (ws) ws.close();
+        });
+        forumContainer.classList.remove("hidden");
+        loginModal.classList.add("hidden");
+        registerModal.classList.add("hidden");
+    } else {
+        authInfo.classList.add("hidden");
+        forumContainer.classList.add("hidden");
+        showModal(loginModal);
+        postsContainer.innerHTML = "";
+        onlineUsersContainer.innerHTML = "";
+        hideModal(createPostModal);
+        hideModal(commentsModal);
+        hideModal(registerModal);
+    }
+}
+
 // Fetch and Populate Categories
 async function fetchAndPopulateCategories() {
     const response = await fetchWithAuth(`${API_BASE_URL}/categories`);
@@ -78,7 +422,7 @@ async function fetchAndPopulateCategories() {
     }
     const categories = await response.json();
     const tabsContainer = document.querySelector(".tabs");
-    // tabsContainer.innerHTML = '<span class="tab active">All Categories</span>'; // Reset with default tab
+    tabsContainer.innerHTML = '<span class="tab active">All Categories</span>';
 
     categories.forEach(cat => {
         const tab = document.createElement("span");
@@ -88,7 +432,6 @@ async function fetchAndPopulateCategories() {
         tabsContainer.insertBefore(tab, tabsContainer.querySelector(".create-post-button"));
     });
 
-    // Re-attach tab click event listener
     tabsContainer.addEventListener("click", async (e) => {
         const tab = e.target.closest(".tab");
         if (!tab) return;
@@ -122,23 +465,16 @@ document.getElementById("login-confirm-btn").addEventListener("click", async () 
         const data = await response.json();
 
         if (response.ok) {
-            // Store session token and user
             sessionToken = data.session_token;
-            currentUser = identifier;
+            currentUser = data.user_id;
             localStorage.setItem("sessionToken", sessionToken);
             localStorage.setItem("currentUser", currentUser);
-            
-            // Hide login modal and show forum
             hideModal(loginModal);
             forumContainer.classList.remove("hidden");
-            
-            // Update UI and fetch data
             updateAuthUI();
-            await fetchPosts();  // Загружаем посты
-            await fetchOnlineUsers();  // Загружаем список пользователей
-            await fetchAndPopulateCategories();  // Загружаем категории
-            
-            // Clear login form
+            fetchPosts();
+            initWebSocket();
+            await fetchAndPopulateCategories();
             document.getElementById("login-identifier").value = "";
             document.getElementById("login-password").value = "";
         } else {
@@ -178,83 +514,6 @@ document.getElementById("register-confirm-btn").addEventListener("click", async 
     }
 });
 
-// Logout Handler
-logoutBtn.addEventListener("click", () => {
-    // Clear session data
-    sessionToken = null;
-    currentUser = null;
-    localStorage.removeItem("sessionToken");
-    localStorage.removeItem("currentUser");
-    
-    // Clear content
-    postsContainer.innerHTML = "";
-    onlineUsersContainer.innerHTML = "";
-    
-    // Hide forum container and auth info
-    forumContainer.classList.add("hidden");
-    authInfo.classList.add("hidden");
-    
-    // Reset tabs
-    const tabsContainer = document.querySelector(".tabs");
-    tabsContainer.innerHTML = '<span class="tab active">All Categories</span><div class="create-post-button"><button id="create-post-btn" class="btn btn-secondary">Create Post</button></div>';
-    
-    // Show login modal
-    showModal(loginModal);
-    
-    // Clear any open modals
-    hideModal(createPostModal);
-    hideModal(commentsModal);
-    hideModal(registerModal);
-});
-
-// Update Auth UI
-function updateAuthUI() {
-    if (sessionToken) {
-        // Show authenticated UI with username
-        authInfo.classList.remove("hidden");
-        authInfo.innerHTML = `
-            <span class="user-welcome">Welcome, ${currentUser}</span>
-            <button id="logout-btn" class="btn btn-primary">Log out</button>
-        `;
-        
-        // Re-attach logout handler
-        document.getElementById("logout-btn").addEventListener("click", () => {
-            // Clear session data
-            sessionToken = null;
-            currentUser = null;
-            localStorage.removeItem("sessionToken");
-            localStorage.removeItem("currentUser");
-            
-            // Clear content and hide elements
-            postsContainer.innerHTML = "";
-            onlineUsersContainer.innerHTML = "";
-            forumContainer.classList.add("hidden");
-            authInfo.classList.add("hidden");
-            
-            // Show login modal
-            showModal(loginModal);
-        });
-
-        forumContainer.classList.remove("hidden");
-        loginModal.classList.add("hidden");
-        registerModal.classList.add("hidden");
-    } else {
-        // Hide all content and show login
-        authInfo.classList.add("hidden");
-        forumContainer.classList.add("hidden");
-        showModal(loginModal);
-        
-        // Clear content
-        postsContainer.innerHTML = "";
-        onlineUsersContainer.innerHTML = "";
-        
-        // Hide other modals
-        hideModal(createPostModal);
-        hideModal(commentsModal);
-        hideModal(registerModal);
-    }
-}
-
 // Fetch and Display Posts
 async function fetchPosts(categoryId = null) {
     const url = categoryId ? `${API_BASE_URL}/categories/${categoryId}/posts` : `${API_BASE_URL}/posts`;
@@ -291,7 +550,6 @@ function displayPosts(posts) {
         `;
         postsContainer.appendChild(postElement);
 
-        // Attach event listener immediately
         postElement.querySelector(".comment-button button").addEventListener("click", () => {
             showCommentsModal(post.id);
         });
@@ -300,11 +558,11 @@ function displayPosts(posts) {
 
 function getTagClass(category) {
     const classes = {
-        "News": "blue",
+        "General": "blue",
         "Help": "green",
-        "Share Knowledge": "violet",
-        "Question": "red",
-        "Discussion": "orange"
+        "News": "violet",
+        "Ads": "red",
+        "Jobs": "orange"
     };
     return classes[category] || "blue";
 }
@@ -317,7 +575,7 @@ document.getElementById("create-post-btn").addEventListener("click", async () =>
 
 async function populateCategoryTags() {
     const tagsContainer = document.getElementById("category-tags");
-    tagsContainer.innerHTML = ""; // Clear existing tags
+    tagsContainer.innerHTML = "";
 
     const response = await fetchWithAuth(`${API_BASE_URL}/categories`);
     if (!response.ok) {
@@ -375,18 +633,6 @@ document.getElementById("post-submit-btn").addEventListener("click", async () =>
     }
 });
 
-// Ensure getTagClass supports dynamic categories
-function getTagClass(category) {
-    const classes = {
-        "General": "blue",
-        "Help": "green",
-        "News": "violet",
-        "Ads": "red",
-        "Jobs": "orange"
-    };
-    return classes[category] || "blue"; // Default to blue for unknown categories
-}
-
 // Category Filter
 tabs.addEventListener("click", async (e) => {
     const tab = e.target.closest(".tab");
@@ -406,37 +652,6 @@ tabs.addEventListener("click", async (e) => {
     }
 });
 
-// Fetch and Display Online Users
-async function fetchOnlineUsers() {
-    // Mock implementation (since backend doesn't provide this endpoint yet)
-    const mockUsers = Array.from(document.querySelectorAll(".user-item")).map(item => ({
-        id: item.getAttribute("data-user-id"),
-        name: item.querySelector(".user-name").textContent,
-        lastMessage: item.querySelector(".last-message").textContent,
-        time: item.querySelector(".message-time").textContent,
-        online: item.classList.contains("online")
-    }));
-    displayOnlineUsers(mockUsers);
-}
-
-function displayOnlineUsers(users) {
-    onlineUsersContainer.innerHTML = "";
-    users.forEach(user => {
-        const userElement = document.createElement("div");
-        userElement.className = `user-item ${user.online ? "online" : "offline"}`;
-        userElement.setAttribute("data-user-id", user.id);
-        userElement.innerHTML = `
-            <div class="user-avatar">👤</div>
-            <div class="user-info">
-                <div class="user-name">${user.name}</div>
-                <div class="last-message">${user.lastMessage}</div>
-            </div>
-            <div class="message-time">${user.time}</div>
-        `;
-        onlineUsersContainer.appendChild(userElement);
-    });
-}
-
 // Comments Modal
 async function showCommentsModal(postId) {
     const postResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}`);
@@ -451,19 +666,15 @@ async function showCommentsModal(postId) {
         alert("Failed to fetch comments");
         return;
     }
-    const comments = await commentsResponse.json() || []; // Default to empty array if null
+    const comments = await commentsResponse.json() || [];
 
-    // Populate post header
     const postHeader = commentsModal.querySelector(".post-header");
     postHeader.innerHTML = `
-
-                <h3>${post.title}</h3>
-                <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
-                <p>${post.content}</p>
-
+        <h3>${post.title}</h3>
+        <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
+        <p>${post.content}</p>
     `;
 
-    // Populate comments
     const commentsContainer = commentsModal.querySelector(".comments-container");
     commentsContainer.innerHTML = "";
     if (comments.length === 0) {
@@ -492,7 +703,7 @@ async function showCommentsModal(postId) {
     }
 
     showModal(commentsModal);
-    document.getElementById("submit-comment-btn").dataset.postId = postId; // Store postId for submission
+    document.getElementById("submit-comment-btn").dataset.postId = postId;
 }
 
 document.getElementById("submit-comment-btn").addEventListener("click", async () => {
