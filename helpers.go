@@ -34,10 +34,13 @@ func authenticate(w http.ResponseWriter, r *http.Request) (string, bool) {
 
 	var userID string
 	var expiresAtStr string
-	err := db.QueryRow(`
+
+	row := db.QueryRow(`
 			SELECT user_id, expires_at
 			FROM sessions
-			WHERE session_token = ?`, sessionToken).Scan(&userID, &expiresAtStr)
+			WHERE session_token = ?`, sessionToken)
+
+	err := row.Scan(&userID, &expiresAtStr)
 	if err == sql.ErrNoRows {
 		sendError(w, http.StatusUnauthorized, "Invalid session token")
 		return "", false
@@ -53,7 +56,6 @@ func authenticate(w http.ResponseWriter, r *http.Request) (string, bool) {
 		sendError(w, http.StatusUnauthorized, "Session expired")
 		return "", false
 	}
-
 	return userID, true
 }
 

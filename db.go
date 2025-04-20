@@ -12,12 +12,20 @@ import (
 
 // Initdb initializes the SQLite database and returns a database connection object
 func InitDB() *sql.DB {
-	db, err := sql.Open("sqlite3", "data/forum.db")
+	db, err := sql.Open("sqlite3", "file:data/forum.db?_busy_timeout=5000&cache=shared")
 	if err != nil {
 		log.Println("Failed to initialize the database")
 		log.Fatal(err)
 
 	}
+	// db.SetMaxOpenConns(1)
+	// db.SetMaxIdleConns(1)
+	// db.SetConnMaxIdleTime(1 * time.Second)
+
+	// _, err = db.Exec("PRAGMA journal_mode=WAL;")
+	// if err != nil {
+	// 	log.Println("Failed to enable WAL mode:", err)
+	// }
 	return db
 }
 
@@ -29,17 +37,7 @@ func RemoveExpiredSessions() {
 	}
 }
 
-// dataCleanup removes expired sessions or unused categories every given time interval
-func DataCleanup(interval time.Duration, f func(), name string) {
-	ticker := time.NewTicker(interval)
-	f() // run cleanup at the start
-	go func() {
-		for range ticker.C {
-			log.Println("Running", name, "cleanup...")
-			f()
-		}
-	}()
-}
+
 
 func MakeTables() {
 

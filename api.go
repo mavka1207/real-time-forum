@@ -7,7 +7,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -442,7 +441,6 @@ func handleCategories(w http.ResponseWriter, r *http.Request) {
 		sendError(w, http.StatusNotFound, "Not found")
 		return
 	}
-
 	if _, ok := authenticate(w, r); !ok {
 		return
 	}
@@ -550,8 +548,6 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 
 	limit := 10 // Fetch 10 messages at a time
 
-	var mutex sync.Mutex
-	mutex.Lock()
 	rows, err := db.Query(`
         SELECT id, sender_id, receiver_id, content, timestamp, is_read
         FROM messages
@@ -561,7 +557,6 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 		userID, otherUserID, otherUserID, userID, limit, offset)
 	if err != nil {
 		logError(err)
-		mutex.Unlock()
 		sendError(w, http.StatusInternalServerError, "Database error")
 		return
 	}
@@ -576,10 +571,8 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 		}
 		messages = append(messages, m)
 	}
-	mutex.Unlock()
-
+	rows.Close()
 	// Mark messages as read
-	mutex.Lock()
 	_, err = db.Exec(`
         UPDATE messages
         SET is_read = 1
@@ -588,7 +581,6 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		logError(err)
 	}
-	mutex.Unlock()
 
 	sendJSON(w, http.StatusOK, messages)
 }
@@ -607,12 +599,9 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var mutex sync.Mutex
-	mutex.Lock()
 	rows, err := db.Query("SELECT id, is_online FROM users")
 	if err != nil {
 		logError(err)
-		mutex.Unlock()
 		sendError(w, http.StatusInternalServerError, "Database error")
 		return
 	}
@@ -627,6 +616,5 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 		}
 		users = append(users, u)
 	}
-	mutex.Unlock()
 	sendJSON(w, http.StatusOK, users)
 }
