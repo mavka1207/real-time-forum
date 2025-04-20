@@ -174,7 +174,7 @@ async function fetchOnlineUsers() {
         return;
     }
     const allUsers = await response.json();
-    
+
     // Filter users based on online status from WebSocket
     usersList = allUsers.map(user => ({
         id: user.id,
@@ -222,9 +222,8 @@ function updateOnlineUsers() {
         userElement.innerHTML = `
             <div class="user-avatar">👤</div>
             <div class="user-info">
-                <div class="user-name">${user.id}${
-                    newMessages.has(user.id) ? '<span class="new-message-icon"></span>' : ''
-                }</div>
+                <div class="user-name">${user.id}${newMessages.has(user.id) ? '<span class="new-message-icon"></span>' : ''
+            }</div>
                 <div class="last-message"></div>
             </div>
             <div class="message-time">${timeStr}</div>
@@ -271,11 +270,12 @@ async function loadMessages(userID, prepend = false) {
         return;
     }
     const messages = await response.json();
+    if (messages !== null) {
+        messages.reverse().forEach(msg => appendMessage(msg, prepend));
+        messagesOffset += messages.length;
+    }
 
-    messages.reverse().forEach(msg => appendMessage(msg, prepend));
-    messagesOffset += messages.length;
-
-    if (prepend && messages.length > 0) {
+    if (prepend && messages !== null && messages.length > 0) {
         chatMessages.scrollTop = chatMessages.firstChild.offsetHeight;
     } else if (!prepend) {
         chatMessages.scrollTop = chatMessages.scrollHeight;

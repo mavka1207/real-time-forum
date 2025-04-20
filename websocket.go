@@ -137,15 +137,14 @@ func handleConnections(w http.ResponseWriter, r *http.Request) {
 
 		if msg.Type == "message" && msg.ReceiverID != "" && msg.Content != "" {
 			// Save message to DB
-			var mutex sync.Mutex
-			mutex.Lock()
+
 			res, err := db.Exec(`
                 INSERT INTO messages (sender_id, receiver_id, content, timestamp, is_read)
                 VALUES (?, ?, ?, ?, 0)`,
 				msg.SenderID, msg.ReceiverID, msg.Content, msg.Timestamp)
 			if err != nil {
 				logError(err)
-				mutex.Unlock()
+
 				continue
 			}
 			lastMsgID, _ := res.LastInsertId()
@@ -162,7 +161,7 @@ func handleConnections(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				logError(err)
 			}
-			mutex.Unlock()
+
 
 			// Broadcast message
 			broadcast <- msg
