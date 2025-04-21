@@ -311,13 +311,7 @@ function appendMessage(msg, prepend = false) {
 
     // Форматируем дату и время
     const messageDate = new Date(msg.timestamp);
-    const formattedDateTime = messageDate.toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+    const formattedDateTime = messageDate.toLocaleString(locale);
 
     messageElement.innerHTML = `
         <div class="message-content">
@@ -332,7 +326,13 @@ function appendMessage(msg, prepend = false) {
     if (prepend) {
         chatMessages.insertBefore(messageElement, chatMessages.firstChild);
     } else {
-        chatMessages.appendChild(messageElement);
+        const indicator = chatMessages.querySelector(".typing-indicator");
+            if (indicator && !isOwn) {
+                indicator.remove();
+                chatMessages.appendChild(messageElement);
+            } else {
+                chatMessages.insertBefore(messageElement, indicator);
+            }
     }
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
@@ -349,13 +349,11 @@ sendMessageBtn.addEventListener("click", () => {
     const content = messageInput.value.trim();
     if (!content || !currentChatUser) return;
 
-    const timestamp = new Date().toISOString();
+    const timestamp = new Date().toLocaleString(locale);
     const message = {
         type: "message",
-        sender_id: currentUser,
         receiver_id: currentChatUser,
         content: content,
-        timestamp: timestamp
     };
 
     // Отправляем через WebSocket
