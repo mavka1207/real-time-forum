@@ -24,20 +24,17 @@
         <!-- Login Modal -->
         <div id="login-modal" class="modal hidden">
             <div class="modal-content">
-                <span class="close-btn" data-close="login-modal">&times;</span>
                 <h2>Login</h2>
                 <input type="text" id="login-identifier" placeholder="Email or Nickname" />
                 <input type="password" id="login-password" placeholder="Password" />
                 <button id="login-confirm-btn" class="btn btn-primary">Login</button>
-                <p>Don't have an account? <span class="switch-modal" data-target="register-modal"
-                        data-close="login-modal">Register here</span></p>
+                <p>Don't have an account? <span class="switch-modal" data-target="register-modal" data-close="login-modal">Register here</span></p>
             </div>
         </div>
 
         <!-- Register Modal -->
         <div id="register-modal" class="modal hidden">
             <div class="modal-content">
-                <span class="close-btn" data-close="register-modal">&times;</span>
                 <h2>Register</h2>
                 <input type="text" id="reg-nickname" placeholder="Nickname" />
                 <input type="number" id="reg-age" placeholder="Age" />
@@ -53,8 +50,7 @@
                 <input type="email" id="reg-email" placeholder="Email" />
                 <input type="password" id="reg-password" placeholder="Password" />
                 <button id="register-confirm-btn" class="btn btn-primary">Register</button>
-                <p>Already registered? <span class="switch-modal" data-target="login-modal"
-                        data-close="register-modal">Login here</span></p>
+                <p>Already registered? <span class="switch-modal" data-target="login-modal" data-close="register-modal">Login here</span></p>
             </div>
         </div>
 
@@ -111,10 +107,16 @@
         <!-- Модальное окно комментариев -->
         <div id="comments-modal" class="modal hidden">
             <div class="modal-content">
-                <span class="close-btn" data-close="comments-modal">×</span>
-                
+                <span class="close-btn" data-close="comments-modal">&times;</span>
                 <div class="post-header">
-                    <!-- Post content will be dynamically inserted here -->
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <strong class="comment-author" id="modal-author">oleg22</strong>
+                            <span class="comment-date" id="modal-date">4/14/2025, 9:20:34 PM</span>
+                        </div>
+                    </div>
+                    <h3 id="modal-title">Just test post</h3>
+                    <p id="modal-content">wasf</p>
                 </div>
 
                 <div class="comments-container">
@@ -161,7 +163,7 @@
                 </div>
                 <div class="chat-input">
                     <textarea id="message-input" placeholder="Type a message..."></textarea>
-                    <button id="send-message-btn">Send</button>
+                    <button id="send-message-btn" class="btn btn-primary">Send</button> 
                 </div>
             </div>
         </div>

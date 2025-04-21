@@ -100,23 +100,20 @@ function initWebSocket() {
 // Handle incoming messages
 function handleIncomingMessage(msg) {
     if (msg.sender_id === currentChatUser || msg.receiver_id === currentChatUser) {
-        // Update chat if open
-        if (chatModal.classList.contains("hidden")) {
-            newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
-            updateOnlineUsers();
-        } else {
+        if (!chatModal.classList.contains("hidden")) {
             appendMessage(msg);
-            // Mark as read if receiver
             if (msg.receiver_id === currentUser) {
                 fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${msg.sender_id}`);
             }
+        } else {
+            newMessages.add(msg.sender_id);
+            updateOnlineUsers();
         }
     } else {
-        newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
+        newMessages.add(msg.sender_id);
         updateOnlineUsers();
     }
 
-    // Update sorting
     updateUserLastMessageTime(msg.sender_id, msg.receiver_id, msg.timestamp);
 }
 
@@ -142,17 +139,26 @@ function handleTypingIndicator(msg) {
 // Handle user status updates
 function handleUserStatus(msg) {
     const userIndex = usersList.findIndex(u => u.id === msg.user_id);
+    
     if (msg.online && userIndex === -1) {
+        // Добавляем нового онлайн пользователя
         usersList.push({
             id: msg.user_id,
             online: true,
             lastMessageTime: null
         });
-    } else if (!msg.online && userIndex !== -1) {
-        usersList.splice(userIndex, 1);
-    } else if (msg.online && userIndex !== -1) {
-        usersList[userIndex].online = true;
+    } else if (userIndex !== -1) {
+        // Обновляем статус существующего пользователя
+        usersList[userIndex].online = msg.online;
     }
+
+    // Обновляем статус в окне чата если оно открыто для этого пользователя
+    if (currentChatUser === msg.user_id && !chatModal.classList.contains("hidden")) {
+        const statusEl = chatModal.querySelector(".user-status");
+        statusEl.textContent = msg.online ? "Online" : "Offline";
+        statusEl.className = `user-status ${msg.online ? "online" : "offline"}`;
+    }
+
     updateOnlineUsers();
 }
 
@@ -286,20 +292,36 @@ async function loadMessages(userID, prepend = false) {
 
 // Append message to chat
 function appendMessage(msg, prepend = false) {
+    const isOwn = msg.sender_id === currentUser;
     const messageElement = document.createElement("div");
-    const isSent = msg.sender_id === currentUser;
-    messageElement.className = `message ${isSent ? "sent" : "received"}`;
+    messageElement.className = `message ${isOwn ? 'sent' : 'received'}`;
+    
+    // Форматируем дату и время
+    const messageDate = new Date(msg.timestamp);
+    const formattedDateTime = messageDate.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
     messageElement.innerHTML = `
         <div class="message-content">
+            <div class="message-info">
+                <span class="message-author">${isOwn ? 'You' : msg.sender_id}</span>
+                <span class="message-datetime">${formattedDateTime}</span>
+            </div>
             <p>${msg.content}</p>
         </div>
-        <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
     `;
+
     if (prepend) {
         chatMessages.insertBefore(messageElement, chatMessages.firstChild);
     } else {
         chatMessages.appendChild(messageElement);
     }
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // Scroll handler for loading more messages
@@ -314,14 +336,28 @@ sendMessageBtn.addEventListener("click", () => {
     const content = messageInput.value.trim();
     if (!content || !currentChatUser) return;
 
-    const msg = {
+    const timestamp = new Date().toISOString();
+    const message = {
         type: "message",
+        sender_id: currentUser,
         receiver_id: currentChatUser,
-        content,
-        timestamp: new Date().toISOString()
+        content: content,
+        timestamp: timestamp
     };
-    ws.send(JSON.stringify(msg));
+
+    // Отправляем через WebSocket
+    ws.send(JSON.stringify(message));
+
+    // Очищаем поле ввода
     messageInput.value = "";
+});
+
+// Handle Enter key in message input
+messageInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessageBtn.click();
+    }
 });
 
 // Send typing indicator
@@ -351,10 +387,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll(".close-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const modalId = btn.getAttribute("data-close");
-            hideModal(document.getElementById(modalId));
-            if (modalId === "chat-modal") {
-                currentChatUser = null;
-                chatMessages.innerHTML = "";
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                hideModal(modal);
+                if (modalId === "chat-modal") {
+                    currentChatUser = null;
+                    chatMessages.innerHTML = "";
+                }
             }
         });
     });
@@ -535,24 +574,29 @@ function displayPosts(posts) {
             <div class="category-header">
                 <span class="category-icon"></span>
                 <div>
-                    <h3>${post.title || "Post"}</h3>
+                    <h3>${post.title}</h3>
                     <p>${post.content}</p>
                 </div>
             </div>
             <div class="post-footer">
                 <div class="tags">
-                    ${post.categories.map(cat => `<span class="tag ${getTagClass(cat.name)}">${cat.name}</span>`).join("")}
+                    ${post.categories.map(cat => `
+                        <span class="tag ${getTagClass(cat.name)}">${cat.name}</span>
+                    `).join('')}
                 </div>
                 <div class="comment-button">
                     <button class="btn btn-primary" data-post-id="${post.id}">Comments</button>
                 </div>
             </div>
         `;
-        postsContainer.appendChild(postElement);
 
-        postElement.querySelector(".comment-button button").addEventListener("click", () => {
+        // Добавляем обработчик для кнопки комментариев
+        const commentBtn = postElement.querySelector('.comment-button button');
+        commentBtn.addEventListener('click', () => {
             showCommentsModal(post.id);
         });
+
+        postsContainer.appendChild(postElement);
     });
 }
 
@@ -727,3 +771,31 @@ document.getElementById("submit-comment-btn").addEventListener("click", async ()
         alert(error.error || "Failed to add comment");
     }
 });
+
+// Добавляем обработчик закрытия для модального окна комментариев
+document.querySelector('#comments-modal .close-btn').addEventListener('click', () => {
+    document.getElementById('comments-modal').classList.add('hidden');
+});
+
+// Load chat history
+async function loadChatHistory(userId) {
+    try {
+        const response = await fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${userId}`);
+        if (!response.ok) {
+            console.error("Failed to load chat history");
+            return;
+        }
+        const messages = await response.json();
+        
+        // Clear existing messages
+        chatMessages.innerHTML = "";
+        
+        // Add messages to chat
+        messages.reverse().forEach(msg => appendMessage(msg));
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (error) {
+        console.error("Error loading chat history:", error);
+    }
+}
