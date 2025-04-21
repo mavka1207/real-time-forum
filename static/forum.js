@@ -139,7 +139,7 @@ function handleTypingIndicator(msg) {
 // Handle user status updates
 function handleUserStatus(msg) {
     const userIndex = usersList.findIndex(u => u.id === msg.user_id);
-    
+
     if (msg.online && userIndex === -1) {
         // Добавляем нового онлайн пользователя
         usersList.push({
@@ -295,7 +295,7 @@ function appendMessage(msg, prepend = false) {
     const isOwn = msg.sender_id === currentUser;
     const messageElement = document.createElement("div");
     messageElement.className = `message ${isOwn ? 'sent' : 'received'}`;
-    
+
     // Форматируем дату и время
     const messageDate = new Date(msg.timestamp);
     const formattedDateTime = messageDate.toLocaleString('en-US', {
@@ -461,8 +461,7 @@ async function fetchAndPopulateCategories() {
     }
     const categories = await response.json();
     const tabsContainer = document.querySelector(".tabs");
-    tabsContainer.innerHTML = '<span class="tab active">All Categories</span><div class="create-post-button"><button id="create-post-btn" class="btn btn-secondary">Create Post</button></div>';
- 
+
     categories.forEach(cat => {
         const tab = document.createElement("span");
         tab.className = "tab";
@@ -471,19 +470,18 @@ async function fetchAndPopulateCategories() {
         tabsContainer.insertBefore(tab, tabsContainer.querySelector(".create-post-button"));
     });
 
-    tabsContainer.addEventListener("click", async (e) => {
-        const tab = e.target.closest(".tab");
-        if (!tab) return;
-
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-
-        const categoryId = tab.dataset.categoryId;
-        if (tab.textContent === "All Categories") {
-            fetchPosts();
-        } else {
-            fetchPosts(categoryId);
-        }
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const categoryId = tab.getAttribute('data-category-id') || 'All Categories';
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            if (tab.textContent === "All Categories") {
+                fetchPosts();
+            } else {
+                fetchPosts(categoryId);
+            }
+        });
     });
 }
 
@@ -786,13 +784,13 @@ async function loadChatHistory(userId) {
             return;
         }
         const messages = await response.json();
-        
+
         // Clear existing messages
         chatMessages.innerHTML = "";
-        
+
         // Add messages to chat
         messages.reverse().forEach(msg => appendMessage(msg));
-        
+
         // Scroll to bottom
         chatMessages.scrollTop = chatMessages.scrollHeight;
     } catch (error) {
