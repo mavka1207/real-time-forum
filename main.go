@@ -16,12 +16,6 @@ func main() {
 	db = InitDB()
 	defer db.Close()
 
-	// Set all users to offline on startup
-	_, err := db.Exec("UPDATE users SET is_online = 0")
-	if err != nil {
-		log.Fatal("Failed to set users offline:", err)
-	}
-
 	MakeTables()
 
 	if len(os.Args) > 1 && os.Args[1] == "fill" {
@@ -29,6 +23,12 @@ func main() {
 		if err != nil {
 			log.Fatalf("Error inserting test data: %v", err)
 		}
+	}
+
+	// Set all users to offline on startup
+	_, err := db.Exec("UPDATE users SET is_online = 0")
+	if err != nil {
+		log.Fatal("Failed to set users offline:", err)
 	}
 
 	mux := http.NewServeMux()
@@ -42,7 +42,7 @@ func main() {
 	mux.HandleFunc("/posts/", handlePostOrComments)
 	mux.HandleFunc("/categories", handleCategories)
 	mux.HandleFunc("/categories/", handlePostsByCategoryID)
-	mux.HandleFunc("/messages", handleMessages)	
+	mux.HandleFunc("/messages", handleMessages)
 	mux.HandleFunc("/users", handleUsers)
 	mux.HandleFunc("/ws", handleConnections)
 

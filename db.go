@@ -169,8 +169,8 @@ func fillData(DB *sql.DB) error {
 		id := fmt.Sprintf("user%02d", i)
 		userIDs = append(userIDs, id)
 		_, err := tx.Exec(`
-			INSERT INTO users (id, age, gender, email, firstname, secondname, is_online, last_seen, password)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			INSERT INTO users (id, age, gender, email, firstname, secondname, is_online, password)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 			id,
 			18+rand.Intn(15),
 			[]string{"male", "female"}[i%2],
@@ -178,8 +178,7 @@ func fillData(DB *sql.DB) error {
 			fmt.Sprintf("First%02d", i),
 			fmt.Sprintf("Last%02d", i),
 			rand.Intn(2),
-			time.Now().Add(-time.Duration(rand.Intn(1000))*time.Minute),
-			"hashed_password",
+			"$2a$10$HwmZAn5zbA0/F5j.AM9uFuBiOJggzjJCUN5IzflhzpWRhmLUbPG7q",
 		)
 		if err != nil {
 			return err
@@ -278,9 +277,8 @@ func fillData(DB *sql.DB) error {
 	for i := 1; i <= 25; i++ {
 		author := userIDs[rand.Intn(len(userIDs))]
 		res, err := tx.Exec(`
-			INSERT INTO posts (author, authorID, title, content)
-			VALUES (?, ?, ?, ?)`,
-			fmt.Sprintf("User %s", author),
+			INSERT INTO posts (authorID, title, content)
+			VALUES (?, ?, ?)`,
 			author,
 			fmt.Sprintf("Post Title %d", i),
 			fmt.Sprintf("This is content for post #%d.", i),
@@ -316,9 +314,8 @@ func fillData(DB *sql.DB) error {
 		for j := 0; j < numComments; j++ {
 			author := userIDs[rand.Intn(len(userIDs))]
 			_, err := tx.Exec(`
-				INSERT INTO posts (author, authorID, title, content, parent_id)
-				VALUES (?, ?, ?, ?, ?)`,
-				fmt.Sprintf("User %s", author),
+				INSERT INTO posts (authorID, title, content, parent_id)
+				VALUES (?, ?, ?, ?)`,
 				author,
 				"",
 				comments[rand.Intn(len(comments))],
