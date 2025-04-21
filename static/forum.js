@@ -286,20 +286,21 @@ async function loadMessages(userID, prepend = false) {
 
 // Append message to chat
 function appendMessage(msg, prepend = false) {
+    const isOwn = msg.sender_id === currentUser;
     const messageElement = document.createElement("div");
-    const isSent = msg.sender_id === currentUser;
-    messageElement.className = `message ${isSent ? "sent" : "received"}`;
+    messageElement.className = `message ${isOwn ? 'sent' : 'received'}`;
     messageElement.innerHTML = `
         <div class="message-content">
             <p>${msg.content}</p>
         </div>
-        <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+        <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
     `;
     if (prepend) {
         chatMessages.insertBefore(messageElement, chatMessages.firstChild);
     } else {
         chatMessages.appendChild(messageElement);
     }
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // Scroll handler for loading more messages
@@ -314,14 +315,32 @@ sendMessageBtn.addEventListener("click", () => {
     const content = messageInput.value.trim();
     if (!content || !currentChatUser) return;
 
-    const msg = {
+    // Send message via WebSocket
+    ws.send(JSON.stringify({
         type: "message",
         receiver_id: currentChatUser,
-        content,
-        timestamp: new Date().toISOString()
-    };
-    ws.send(JSON.stringify(msg));
+        content: content
+    }));
+
+    // Clear input
     messageInput.value = "";
+
+    // Add message to chat immediately
+    appendMessage({
+        type: "message",
+        sender_id: currentUser,
+        receiver_id: currentChatUser,
+        content: content,
+        timestamp: new Date().toISOString()
+    });
+});
+
+// Handle Enter key in message input
+messageInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessageBtn.click();
+    }
 });
 
 // Send typing indicator
@@ -551,13 +570,9 @@ function displayPosts(posts) {
             </div>
         `;
 
-<<<<<<< HEAD
         // Добавляем обработчик для кнопки комментариев
         const commentBtn = postElement.querySelector('.comment-button button');
         commentBtn.addEventListener('click', () => {
-=======
-        postElement.querySelector(".comment-button button").addEventListener("click", () => {
->>>>>>> main
             showCommentsModal(post.id);
         });
 
@@ -663,9 +678,6 @@ tabs.addEventListener("click", async (e) => {
 
 // Comments Modal
 async function showCommentsModal(postId) {
-    console.log("Opening comments for post:", postId); // Для отладки
-
-<<<<<<< HEAD
     try {
         const postResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}`);
         if (!postResponse.ok) {
@@ -674,36 +686,6 @@ async function showCommentsModal(postId) {
         }
         const post = await postResponse.json();
 
-<<<<<<< HEAD
-        // Обновляем содержимое модального окна
-        document.getElementById('modal-author').textContent = post.author_id;
-        document.getElementById('modal-date').textContent = new Date(post.created_at).toLocaleString();
-        document.getElementById('modal-title').textContent = post.title;
-        document.getElementById('modal-content').textContent = post.content;
-=======
-    // Populate post header
-=======
-    const commentsResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}/comments`);
-    if (!commentsResponse.ok) {
-        alert("Failed to fetch comments");
-        return;
-    }
-    const comments = await commentsResponse.json() || [];
-
->>>>>>> main
-    const postHeader = commentsModal.querySelector(".post-header");
-    postHeader.innerHTML = `
-        <h3>${post.title}</h3>
-        <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
-        <p>${post.content}</p>
-    `;
->>>>>>> main
-
-<<<<<<< HEAD
-        // Показываем модальное окно
-        const commentsModal = document.getElementById('comments-modal');
-        commentsModal.classList.remove('hidden');
-
         // Загружаем комментарии
         const commentsResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}/comments`);
         if (!commentsResponse.ok) {
@@ -711,6 +693,19 @@ async function showCommentsModal(postId) {
             return;
         }
         const comments = await commentsResponse.json();
+
+        // Обновляем заголовок
+        const postHeader = commentsModal.querySelector(".post-header");
+        postHeader.innerHTML = `
+            <div class="comment-header">
+                <div class="comment-meta">
+                    <strong class="comment-author">${post.author_id}</strong>
+                    <span class="comment-date">${new Date(post.created_at).toLocaleString()}</span>
+                </div>
+            </div>
+            <h3>${post.title}</h3>
+            <p>${post.content}</p>
+        `;
 
         // Отображаем комментарии
         const commentsContainer = commentsModal.querySelector('.comments-container');
@@ -726,31 +721,17 @@ async function showCommentsModal(postId) {
                     <div class="comment-body">
                         <p>${comment.content}</p>
                     </div>
-=======
-    const commentsContainer = commentsModal.querySelector(".comments-container");
-    commentsContainer.innerHTML = "";
-    if (comments.length === 0) {
-        commentsContainer.innerHTML = `
-            <div class="comment">
-                <div class="comment-body">
-                    <p>No comments yet. Be the first to comment!</p>
->>>>>>> main
                 </div>
             `).join('');
         }
 
-        // Сохраняем ID поста для формы комментария
+        // Сохраняем ID поста и показываем модальное окно
         document.getElementById('submit-comment-btn').dataset.postId = postId;
+        showModal(commentsModal);
 
     } catch (error) {
         console.error("Error in showCommentsModal:", error);
     }
-<<<<<<< HEAD
-=======
-
-    showModal(commentsModal);
-    document.getElementById("submit-comment-btn").dataset.postId = postId;
->>>>>>> main
 }
 
 document.getElementById("submit-comment-btn").addEventListener("click", async () => {
@@ -778,4 +759,28 @@ document.getElementById("submit-comment-btn").addEventListener("click", async ()
 // Добавляем обработчик закрытия для модального окна комментариев
 document.querySelector('#comments-modal .close-btn').addEventListener('click', () => {
     document.getElementById('comments-modal').classList.add('hidden');
+});
+
+// Load chat history
+async function loadChatHistory(userId) {
+    try {
+        const response = await fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${userId}`);
+        if (!response.ok) {
+            console.error("Failed to load chat history");
+            return;
+        }
+        const messages = await response.json();
+        
+        // Clear existing messages
+        chatMessages.innerHTML = "";
+        
+        // Add messages to chat
+        messages.reverse().forEach(msg => appendMessage(msg));
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (error) {
+        console.error("Error loading chat history:", error);
+    }
+}
 });
