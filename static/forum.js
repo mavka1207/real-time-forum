@@ -100,23 +100,20 @@ function initWebSocket() {
 // Handle incoming messages
 function handleIncomingMessage(msg) {
     if (msg.sender_id === currentChatUser || msg.receiver_id === currentChatUser) {
-        // Update chat if open
-        if (chatModal.classList.contains("hidden")) {
-            newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
-            updateOnlineUsers();
-        } else {
+        if (!chatModal.classList.contains("hidden")) {
             appendMessage(msg);
-            // Mark as read if receiver
             if (msg.receiver_id === currentUser) {
                 fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${msg.sender_id}`);
             }
+        } else {
+            newMessages.add(msg.sender_id);
+            updateOnlineUsers();
         }
     } else {
-        newMessages.add(msg.sender_id === currentUser ? msg.receiver_id : msg.sender_id);
+        newMessages.add(msg.sender_id);
         updateOnlineUsers();
     }
 
-    // Update sorting
     updateUserLastMessageTime(msg.sender_id, msg.receiver_id, msg.timestamp);
 }
 
@@ -142,17 +139,26 @@ function handleTypingIndicator(msg) {
 // Handle user status updates
 function handleUserStatus(msg) {
     const userIndex = usersList.findIndex(u => u.id === msg.user_id);
+    
     if (msg.online && userIndex === -1) {
+        // Добавляем нового онлайн пользователя
         usersList.push({
             id: msg.user_id,
             online: true,
             lastMessageTime: null
         });
-    } else if (!msg.online && userIndex !== -1) {
-        usersList.splice(userIndex, 1);
-    } else if (msg.online && userIndex !== -1) {
-        usersList[userIndex].online = true;
+    } else if (userIndex !== -1) {
+        // Обновляем статус существующего пользователя
+        usersList[userIndex].online = msg.online;
     }
+
+    // Обновляем статус в окне чата если оно открыто для этого пользователя
+    if (currentChatUser === msg.user_id && !chatModal.classList.contains("hidden")) {
+        const statusEl = chatModal.querySelector(".user-status");
+        statusEl.textContent = msg.online ? "Online" : "Offline";
+        statusEl.className = `user-status ${msg.online ? "online" : "offline"}`;
+    }
+
     updateOnlineUsers();
 }
 
@@ -289,12 +295,27 @@ function appendMessage(msg, prepend = false) {
     const isOwn = msg.sender_id === currentUser;
     const messageElement = document.createElement("div");
     messageElement.className = `message ${isOwn ? 'sent' : 'received'}`;
+    
+    // Форматируем дату и время
+    const messageDate = new Date(msg.timestamp);
+    const formattedDateTime = messageDate.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
     messageElement.innerHTML = `
         <div class="message-content">
+            <div class="message-info">
+                <span class="message-author">${isOwn ? 'You' : msg.sender_id}</span>
+                <span class="message-datetime">${formattedDateTime}</span>
+            </div>
             <p>${msg.content}</p>
         </div>
-        <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
     `;
+
     if (prepend) {
         chatMessages.insertBefore(messageElement, chatMessages.firstChild);
     } else {
@@ -315,24 +336,20 @@ sendMessageBtn.addEventListener("click", () => {
     const content = messageInput.value.trim();
     if (!content || !currentChatUser) return;
 
-    // Send message via WebSocket
-    ws.send(JSON.stringify({
-        type: "message",
-        receiver_id: currentChatUser,
-        content: content
-    }));
-
-    // Clear input
-    messageInput.value = "";
-
-    // Add message to chat immediately
-    appendMessage({
+    const timestamp = new Date().toISOString();
+    const message = {
         type: "message",
         sender_id: currentUser,
         receiver_id: currentChatUser,
         content: content,
-        timestamp: new Date().toISOString()
-    });
+        timestamp: timestamp
+    };
+
+    // Отправляем через WebSocket
+    ws.send(JSON.stringify(message));
+
+    // Очищаем поле ввода
+    messageInput.value = "";
 });
 
 // Handle Enter key in message input
@@ -370,10 +387,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll(".close-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const modalId = btn.getAttribute("data-close");
-            hideModal(document.getElementById(modalId));
-            if (modalId === "chat-modal") {
-                currentChatUser = null;
-                chatMessages.innerHTML = "";
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                hideModal(modal);
+                if (modalId === "chat-modal") {
+                    currentChatUser = null;
+                    chatMessages.innerHTML = "";
+                }
             }
         });
     });
@@ -783,4 +803,3 @@ async function loadChatHistory(userId) {
         console.error("Error loading chat history:", error);
     }
 }
-});
