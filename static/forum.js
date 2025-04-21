@@ -461,8 +461,8 @@ async function fetchAndPopulateCategories() {
     }
     const categories = await response.json();
     const tabsContainer = document.querySelector(".tabs");
-    tabsContainer.innerHTML = '<span class="tab active">All Categories</span>';
-
+    tabsContainer.innerHTML = '<span class="tab active">All Categories</span><div class="create-post-button"><button id="create-post-btn" class="btn btn-secondary">Create Post</button></div>';
+ 
     categories.forEach(cat => {
         const tab = document.createElement("span");
         tab.className = "tab";
