@@ -698,60 +698,56 @@ tabs.addEventListener("click", async (e) => {
 
 // Comments Modal
 async function showCommentsModal(postId) {
-    try {
-        const postResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}`);
-        if (!postResponse.ok) {
-            console.error("Failed to fetch post");
-            return;
-        }
-        const post = await postResponse.json();
+    const postResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}`);
+    if (!postResponse.ok) {
+        alert("Failed to fetch post");
+        return;
+    }
+    const post = await postResponse.json();
 
-        // Загружаем комментарии
-        const commentsResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}/comments`);
-        if (!commentsResponse.ok) {
-            console.error("Failed to fetch comments");
-            return;
-        }
-        const comments = await commentsResponse.json();
+    const commentsResponse = await fetchWithAuth(`${API_BASE_URL}/posts/${postId}/comments`);
+    if (!commentsResponse.ok) {
+        alert("Failed to fetch comments");
+        return;
+    }
+    const comments = await commentsResponse.json() || [];
 
-        // Обновляем заголовок
-        const postHeader = commentsModal.querySelector(".post-header");
-        postHeader.innerHTML = `
-            <div class="comment-header">
-                <div class="comment-meta">
-                    <strong class="comment-author">${post.author_id}</strong>
-                    <span class="comment-date">${new Date(post.created_at).toLocaleString()}</span>
+    const postHeader = commentsModal.querySelector(".post-header");
+    postHeader.innerHTML = `
+        <h3>${post.title}</h3>
+        <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
+        <p>${post.content}</p>
+    `;
+
+    const commentsContainer = commentsModal.querySelector(".comments-container");
+    commentsContainer.innerHTML = "";
+    if (comments.length === 0) {
+        commentsContainer.innerHTML = `
+            <div class="comment">
+                <div class="comment-body">
+                    <p>No comments yet. Be the first to comment!</p>
                 </div>
             </div>
-            <h3>${post.title}</h3>
-            <p>${post.content}</p>
         `;
-
-        // Отображаем комментарии
-        const commentsContainer = commentsModal.querySelector('.comments-container');
-        if (!comments || comments.length === 0) {
-            commentsContainer.innerHTML = '<div class="no-comments">No comments yet. Be the first to comment!</div>';
-        } else {
-            commentsContainer.innerHTML = comments.reverse().map(comment => `
-                <div class="comment">
-                    <div class="comment-header">
-                        <span class="comment-author">${comment.author_id}</span>
-                        <span class="comment-date">${new Date(comment.created_at).toLocaleString()}</span>
-                    </div>
-                    <div class="comment-body">
-                        <p>${comment.content}</p>
-                    </div>
+    } else {
+        comments.reverse().forEach(comment => {
+            const commentElement = document.createElement("div");
+            commentElement.className = "comment";
+            commentElement.innerHTML = `
+                <div class="comment-header">
+                    <span class="comment-author">${comment.author_id}</span>
+                    <span class="comment-date">${new Date(comment.created_at).toLocaleString()}</span>
                 </div>
-            `).join('');
-        }
-
-        // Сохраняем ID поста и показываем модальное окно
-        document.getElementById('submit-comment-btn').dataset.postId = postId;
-        showModal(commentsModal);
-
-    } catch (error) {
-        console.error("Error in showCommentsModal:", error);
+                <div class="comment-body">
+                    <p>${comment.content}</p>
+                </div>
+            `;
+            commentsContainer.appendChild(commentElement);
+        });
     }
+
+    showModal(commentsModal);
+    document.getElementById("submit-comment-btn").dataset.postId = postId;
 }
 
 document.getElementById("submit-comment-btn").addEventListener("click", async () => {
