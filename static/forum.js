@@ -273,6 +273,7 @@ async function openChatModal(userID) {
 
     // Mark messages as read
     fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${userID}`);
+    updateOnlineUsers;
 }
 
 // Load messages with pagination
