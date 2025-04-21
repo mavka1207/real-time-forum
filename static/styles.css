@@ -59,25 +59,23 @@ body {
     align-items: center;
 }
 
-.auth-buttons {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-}
-
 /* ===== Buttons ===== */
-.btn {
-    padding: 8px 16px;
-    font-size: 0.9rem;
+ .btn {
+    flex-direction: column; 
+    gap: var(--spacing-sm);
+    padding: 10px 20px;
+    font-weight: 500;
     border: none;
+    align-self: flex-start;
     border-radius: var(--radius);
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s;
-}
+} 
 
 .btn-primary {
     background-color: var(--primary-color);
     color: var(--bg-light);
+    
 }
 
 .btn-primary:hover {
@@ -119,8 +117,32 @@ body {
     height: auto;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
     position: relative;
+}
+
+.modal-content {
+    width: 95%;
+    padding: var(--spacing-sm);
+}
+/* Стили для текста и ссылок переключения между окнами */
+.modal-content p {
+    margin-top: 15px;
+    text-align: left;
+    font-size: 0.95rem;
+    color: rgb(51, 51, 51);
+}
+
+.switch-modal {
+    color: rgb(230, 145, 110);
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-decoration: underline;  /* Добавили подчеркивание */
+    transition: color 0.2s;
+}
+
+.switch-modal:hover {
+    color: rgb(210, 125, 90);
 }
 
 .close-btn {
@@ -160,13 +182,19 @@ body {
     outline: none;
     border-color: var(--primary-color);
 }
-
 /* Comments Modal */
+<<<<<<< HEAD
 #comments-modal .modal-content {
     padding: var(--spacing-md);
     position: relative;
     max-width: 600px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+=======
+#comments-modal .post-header {
+    margin: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--text-light);
+>>>>>>> main
 }
 
 #comments-modal .close-btn {
@@ -212,7 +240,32 @@ body {
     padding-bottom: 10px;
 }
 
+<<<<<<< HEAD
 #comments-modal .comment-body p {
+=======
+#comments-modal .post-header .comment-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+#comments-modal .comment-post-info {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 var(--spacing-md) 0;
+}
+
+#comments-modal .post-header h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--text-dark);
+    line-height: 1.3;
+}
+
+#comments-modal .post-header p {
+    font-size: 1rem;
+    margin: 0;
+>>>>>>> main
     color: var(--text-light);
     line-height: 1.5;
     margin-bottom: var(--spacing-md);
@@ -283,7 +336,14 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-}
+} 
+
+#comments-modal .add-comment button {
+    align-self: flex-end;
+    padding: 10px 20px;
+    font-weight: 500;
+    border-radius: var(--radius);
+} 
 
 #comments-modal .add-comment textarea {
     min-height: 80px;
@@ -298,13 +358,6 @@ body {
 #comments-modal .add-comment textarea:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(240, 140, 90, 0.1);
-}
-
-#comments-modal .add-comment button {
-    align-self: flex-end;
-    padding: 10px 20px;
-    font-weight: 500;
-    border-radius: var(--radius);
 }
 
 /* ===== Tags ===== */
@@ -733,11 +786,6 @@ main {
         max-width: none;
     }
 
-    .modal-content {
-        width: 95%;
-        padding: var(--spacing-sm);
-    }
-
     #comments-modal .post-header {
         margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
         padding: var(--spacing-sm);
@@ -747,3 +795,18 @@ main {
         padding: var(--spacing-sm);
     }
 }
+
+.user-welcome {
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    margin-right: var(--spacing-md);
+}
+
+#auth-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+
+

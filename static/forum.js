@@ -1,5 +1,5 @@
 // Base URL for API
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = '.';
 
 // Session token storage
 let sessionToken = localStorage.getItem("sessionToken") || null;
@@ -105,29 +105,48 @@ async function fetchAndPopulateCategories() {
     });
 }
 
-// Login Handler
+// Login form submission
 document.getElementById("login-confirm-btn").addEventListener("click", async () => {
     const identifier = document.getElementById("login-identifier").value;
     const password = document.getElementById("login-password").value;
 
-    const response = await fetch(`${API_BASE_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password })
-    });
+    try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ identifier, password }),
+        });
 
-    const data = await response.json();
-    if (response.ok) {
-        sessionToken = data.session_token;
-        localStorage.setItem("sessionToken", sessionToken);
-        currentUser = identifier; // Assuming identifier is nickname
-        localStorage.setItem("currentUser", currentUser);
-        hideModal(loginModal);
-        updateAuthUI();
-        fetchPosts();
-        fetchOnlineUsers();
-    } else {
-        alert(data.error || "Login failed");
+        const data = await response.json();
+
+        if (response.ok) {
+            // Store session token and user
+            sessionToken = data.session_token;
+            currentUser = identifier;
+            localStorage.setItem("sessionToken", sessionToken);
+            localStorage.setItem("currentUser", currentUser);
+            
+            // Hide login modal and show forum
+            hideModal(loginModal);
+            forumContainer.classList.remove("hidden");
+            
+            // Update UI and fetch data
+            updateAuthUI();
+            await fetchPosts();  // Загружаем посты
+            await fetchOnlineUsers();  // Загружаем список пользователей
+            await fetchAndPopulateCategories();  // Загружаем категории
+            
+            // Clear login form
+            document.getElementById("login-identifier").value = "";
+            document.getElementById("login-password").value = "";
+        } else {
+            alert(data.error || "Failed to login");
+        }
+    } catch (error) {
+        console.error("Login error:", error);
+        alert("Failed to login. Please try again.");
     }
 });
 
@@ -161,22 +180,79 @@ document.getElementById("register-confirm-btn").addEventListener("click", async 
 
 // Logout Handler
 logoutBtn.addEventListener("click", () => {
+    // Clear session data
     sessionToken = null;
     currentUser = null;
     localStorage.removeItem("sessionToken");
     localStorage.removeItem("currentUser");
-    authInfo.classList.add("hidden")
+    
+    // Clear content
     postsContainer.innerHTML = "";
     onlineUsersContainer.innerHTML = "";
+    
+    // Hide forum container and auth info
+    forumContainer.classList.add("hidden");
+    authInfo.classList.add("hidden");
+    
+    // Reset tabs
+    const tabsContainer = document.querySelector(".tabs");
+    tabsContainer.innerHTML = '<span class="tab active">All Categories</span><div class="create-post-button"><button id="create-post-btn" class="btn btn-secondary">Create Post</button></div>';
+    
+    // Show login modal
     showModal(loginModal);
+    
+    // Clear any open modals
+    hideModal(createPostModal);
+    hideModal(commentsModal);
+    hideModal(registerModal);
 });
 
 // Update Auth UI
 function updateAuthUI() {
-    document.getElementById("")
-    authInfo.classList.remove("hidden")
-    authInfo.innerHTML = `Logged in as <b>${currentUser}</b> <button id="logout-btn" class="btn btn-primary">Log out</button>`;
-    document.getElementById("logout-btn").addEventListener("click", () => logoutBtn.click());
+    if (sessionToken) {
+        // Show authenticated UI with username
+        authInfo.classList.remove("hidden");
+        authInfo.innerHTML = `
+            <span class="user-welcome">Welcome, ${currentUser}</span>
+            <button id="logout-btn" class="btn btn-primary">Log out</button>
+        `;
+        
+        // Re-attach logout handler
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            // Clear session data
+            sessionToken = null;
+            currentUser = null;
+            localStorage.removeItem("sessionToken");
+            localStorage.removeItem("currentUser");
+            
+            // Clear content and hide elements
+            postsContainer.innerHTML = "";
+            onlineUsersContainer.innerHTML = "";
+            forumContainer.classList.add("hidden");
+            authInfo.classList.add("hidden");
+            
+            // Show login modal
+            showModal(loginModal);
+        });
+
+        forumContainer.classList.remove("hidden");
+        loginModal.classList.add("hidden");
+        registerModal.classList.add("hidden");
+    } else {
+        // Hide all content and show login
+        authInfo.classList.add("hidden");
+        forumContainer.classList.add("hidden");
+        showModal(loginModal);
+        
+        // Clear content
+        postsContainer.innerHTML = "";
+        onlineUsersContainer.innerHTML = "";
+        
+        // Hide other modals
+        hideModal(createPostModal);
+        hideModal(commentsModal);
+        hideModal(registerModal);
+    }
 }
 
 // Fetch and Display Posts
@@ -377,11 +453,23 @@ async function showCommentsModal(postId) {
         }
         const post = await postResponse.json();
 
+<<<<<<< HEAD
         // Обновляем содержимое модального окна
         document.getElementById('modal-author').textContent = post.author_id;
         document.getElementById('modal-date').textContent = new Date(post.created_at).toLocaleString();
         document.getElementById('modal-title').textContent = post.title;
         document.getElementById('modal-content').textContent = post.content;
+=======
+    // Populate post header
+    const postHeader = commentsModal.querySelector(".post-header");
+    postHeader.innerHTML = `
+
+                <h3>${post.title}</h3>
+                <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
+                <p>${post.content}</p>
+
+    `;
+>>>>>>> main
 
         // Показываем модальное окно
         const commentsModal = document.getElementById('comments-modal');
