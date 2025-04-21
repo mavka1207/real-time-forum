@@ -585,8 +585,45 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, http.StatusOK, messages)
 }
 
-// api.go
-// Add to existing file
+func handleLastMessages(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+
+	userID, ok := authenticate(w, r)
+	if !ok {
+		return
+	}
+
+	otherUserID := r.URL.Query().Get("other_user_id")
+	if otherUserID == "" {
+		sendError(w, http.StatusBadRequest, "Missing other_user_id")
+		return
+	}
+
+	rows, err := db.Query(`
+        SELECT last_message_time
+        FROM last_messages
+        WHERE (user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?)`,
+		userID, otherUserID, otherUserID, userID)
+	if err != nil {
+		logError(err)
+		sendError(w, http.StatusInternalServerError, "Database error")
+		return
+	}
+	defer rows.Close()
+
+	var lastMesageTime string
+	for rows.Next() {
+		if err := rows.Scan(&lastMesageTime); err != nil {
+			logError(err)
+			continue
+		}
+	}
+	rows.Close()
+	sendJSON(w, http.StatusOK, lastMesageTime)
+}
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {

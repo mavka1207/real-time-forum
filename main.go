@@ -43,6 +43,7 @@ func main() {
 	mux.HandleFunc("/categories", handleCategories)
 	mux.HandleFunc("/categories/", handlePostsByCategoryID)
 	mux.HandleFunc("/messages", handleMessages)
+	mux.HandleFunc("/lastmessages", handleLastMessages)
 	mux.HandleFunc("/users", handleUsers)
 	mux.HandleFunc("/ws", handleConnections)
 

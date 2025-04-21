@@ -1,6 +1,7 @@
 // forum.js
 // Base URL for API
 const API_BASE_URL = '.';
+const locale = 'en-GB';
 
 // Session token storage
 let sessionToken = localStorage.getItem("sessionToken") || null;
@@ -190,11 +191,11 @@ async function fetchOnlineUsers() {
 
     // Fetch last message times
     for (let user of usersList) {
-        const response = await fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${user.id}&offset=0`);
+        const response = await fetchWithAuth(`${API_BASE_URL}/lastmessages?other_user_id=${user.id}`);
         if (response.ok) {
-            const messages = await response.json();
-            if (messages && messages.length > 0) {
-                user.lastMessageTime = messages[0].timestamp;
+            const lastMessageTime = await response.json();
+            if (lastMessageTime && lastMessageTime.length > 0) {
+                user.lastMessageTime = lastMessageTime;
             }
         }
     }
@@ -218,24 +219,36 @@ function updateOnlineUsers() {
     });
 
     onlineUsersContainer.innerHTML = "";
+
     usersList.forEach(user => {
-        const userElement = document.createElement("div");
-        userElement.className = `user-item ${user.online ? "online" : "offline"}`;
-        userElement.setAttribute("data-user-id", user.id);
-        const timeStr = user.lastMessageTime
-            ? new Date(user.lastMessageTime).toLocaleString()
-            : "";
-        userElement.innerHTML = `
+        if (user.id !== currentUser) {
+            const userElement = document.createElement("div");
+            userElement.className = `user-item ${user.online ? "online" : "offline"}`;
+            userElement.setAttribute("data-user-id", user.id);
+
+            const timeStr = user.lastMessageTime
+                ? new Date(user.lastMessageTime).toLocaleString(locale)
+                : "";
+            
+            let tooltipText = ""
+            if (timeStr.length > 0) {
+                tooltipText = 'Last message: ' + timeStr;
+            } else {
+                tooltipText = "No conversations yet";
+            }
+            userElement.setAttribute("last-message-time", tooltipText);
+
+            userElement.innerHTML = `
             <div class="user-avatar">👤</div>
+            ${newMessages.has(user.id) ? '<div class="new-message-icon">💬</div>' : ''}
             <div class="user-info">
-                <div class="user-name">${user.id}${newMessages.has(user.id) ? '<span class="new-message-icon"></span>' : ''
-            }</div>
-                <div class="last-message"></div>
+                <div class="user-name">${user.id}</div>
+            <div class="last-message"></div>
             </div>
-            <div class="message-time">${timeStr}</div>
         `;
-        userElement.addEventListener("click", () => openChatModal(user.id));
-        onlineUsersContainer.appendChild(userElement);
+            userElement.addEventListener("click", () => openChatModal(user.id));
+            onlineUsersContainer.appendChild(userElement);
+        }
     });
 }
 
@@ -713,7 +726,7 @@ async function showCommentsModal(postId) {
     const postHeader = commentsModal.querySelector(".post-header");
     postHeader.innerHTML = `
         <h3>${post.title}</h3>
-        <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString()}</span>
+        <span class="comment-post-info">Posted by ${post.author_id} at ${new Date(post.created_at).toLocaleString(locale)}</span>
         <p>${post.content}</p>
     `;
 
@@ -734,7 +747,7 @@ async function showCommentsModal(postId) {
             commentElement.innerHTML = `
                 <div class="comment-header">
                     <span class="comment-author">${comment.author_id}</span>
-                    <span class="comment-date">${new Date(comment.created_at).toLocaleString()}</span>
+                    <span class="comment-date">${new Date(comment.created_at).toLocaleString(locale)}</span>
                 </div>
                 <div class="comment-body">
                     <p>${comment.content}</p>

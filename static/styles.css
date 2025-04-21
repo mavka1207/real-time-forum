@@ -588,7 +588,32 @@ main {
 .message-time {
     font-size: 0.75rem;
     color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
+
+.user-item {
+    position: relative; /* Для позиционирования псевдоэлемента */
+    display: inline-block;
+    cursor: pointer;
+}
+
+.user-item:hover::after {
+    content: attr(last-message-time); /* Текст из атрибута data-tooltip */
+    position: absolute;
+    top: 45px; /* Положение над элементом */
+    left: 50%;
+    transform: translateX(-50%); /* Центрирование по горизонтали */
+    background: #808080;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    white-space: nowrap; /* Текст в одну строку */
+    z-index: 1000;
+  }
+
 
 .user-item.online .user-name::after,
 .user-item.offline .user-name::after {
@@ -811,11 +836,9 @@ main {
 /* New message notification */
 .new-message-icon {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    background-color: var(--primary-color);
-    border-radius: 50%;
-    margin-left: 5px;
+    position: absolute;
+    top: 0px;
+    left: 30px;
     animation: pulse 1s ease-in-out 3;
 }
 
