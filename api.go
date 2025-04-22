@@ -585,7 +585,43 @@ func handleMessages(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, http.StatusOK, messages)
 }
 
-func handleLastMessages(w http.ResponseWriter, r *http.Request) {
+func handleUnreadMessages(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+
+	userID, ok := authenticate(w, r)
+	if !ok {
+		return
+	}
+
+	rows, err := db.Query(`
+        SELECT sender_id
+        FROM messages
+        WHERE receiver_id = ? AND is_read = 0`,
+		userID)
+	if err != nil {
+		logError(err)
+		sendError(w, http.StatusInternalServerError, "Database error")
+		return
+	}
+	defer rows.Close()
+
+	var idList []UnreadMessage
+	for rows.Next() {
+		var idItem UnreadMessage
+		if err := rows.Scan(&idItem.ReceiverID); err != nil {
+			logError(err)
+			continue
+		}
+		idList = append(idList, idItem)
+	}
+	rows.Close()
+	sendJSON(w, http.StatusOK, idList)
+}
+
+func handleLastMessage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
 		return
