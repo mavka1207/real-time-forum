@@ -67,6 +67,10 @@ type Message struct {
 	IsRead     bool   `json:"is_read"`
 }
 
+type UnreadMessage struct {
+	ReceiverID string `json:"receiver_id"`
+}
+
 // WebSocketMessage represents messages sent over WebSocket
 type WebSocketMessage struct {
 	Type       string `json:"type"` // e.g., "message", "typing", "user_status"

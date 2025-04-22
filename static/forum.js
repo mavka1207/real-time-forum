@@ -191,7 +191,7 @@ async function fetchOnlineUsers() {
 
     // Fetch last message times
     for (let user of usersList) {
-        const response = await fetchWithAuth(`${API_BASE_URL}/lastmessages?other_user_id=${user.id}`);
+        const response = await fetchWithAuth(`${API_BASE_URL}/lastmessage?other_user_id=${user.id}`);
         if (response.ok) {
             const lastMessageTime = await response.json();
             if (lastMessageTime && lastMessageTime.length > 0) {
@@ -229,7 +229,7 @@ function updateOnlineUsers() {
             const timeStr = user.lastMessageTime
                 ? new Date(user.lastMessageTime).toLocaleString(locale)
                 : "";
-            
+
             let tooltipText = ""
             if (timeStr.length > 0) {
                 tooltipText = 'Last message: ' + timeStr;
@@ -273,7 +273,7 @@ async function openChatModal(userID) {
 
     // Mark messages as read
     fetchWithAuth(`${API_BASE_URL}/messages?other_user_id=${userID}`);
-    updateOnlineUsers;
+    updateOnlineUsers();
 }
 
 // Load messages with pagination
@@ -328,12 +328,12 @@ function appendMessage(msg, prepend = false) {
         chatMessages.insertBefore(messageElement, chatMessages.firstChild);
     } else {
         const indicator = chatMessages.querySelector(".typing-indicator");
-            if (indicator && !isOwn) {
-                indicator.remove();
-                chatMessages.appendChild(messageElement);
-            } else {
-                chatMessages.insertBefore(messageElement, indicator);
-            }
+        if (indicator && !isOwn) {
+            indicator.remove();
+            chatMessages.appendChild(messageElement);
+        } else {
+            chatMessages.insertBefore(messageElement, indicator);
+        }
     }
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
@@ -389,6 +389,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showModal(loginModal);
     } else {
         forumContainer.classList.remove("hidden");
+        fetchUnreadMessages();
         updateAuthUI();
         fetchPosts();
         initWebSocket();
@@ -522,6 +523,7 @@ document.getElementById("login-confirm-btn").addEventListener("click", async () 
             forumContainer.classList.remove("hidden");
             updateAuthUI();
             fetchPosts();
+            fetchUnreadMessages();
             initWebSocket();
             await fetchAndPopulateCategories();
             document.getElementById("login-identifier").value = "";
@@ -562,6 +564,20 @@ document.getElementById("register-confirm-btn").addEventListener("click", async 
         alert(data.error || "Registration failed");
     }
 });
+
+// Fetch unread messages and fill the set
+async function fetchUnreadMessages() {
+    const url = `${API_BASE_URL}/unreadmessages`;
+    const response = await fetchWithAuth(url);
+    if (!response.ok) {
+        alert("Failed to fetch unread messages");
+        return;
+    }
+    const idList = await response.json();
+    if (idList && idList.length > 0) {
+        idList.forEach(element => newMessages.add(element.receiver_id))
+    }
+}
 
 // Fetch and Display Posts
 async function fetchPosts(categoryId = null) {
