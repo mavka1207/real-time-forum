@@ -46,6 +46,7 @@ func main() {
 	mux.HandleFunc("/unreadmessages", handleUnreadMessages)
 	mux.HandleFunc("/lastmessage", handleLastMessage)
 	mux.HandleFunc("/users", handleUsers)
+	mux.HandleFunc("/auth", handleAuth)
 	mux.HandleFunc("/ws", handleConnections)
 
 	// Serve static files

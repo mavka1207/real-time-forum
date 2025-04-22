@@ -384,7 +384,10 @@ messageInput.addEventListener("input", throttle(() => {
 
 // Check Authentication on Page Load
 document.addEventListener("DOMContentLoaded", async () => {
-    if (!sessionToken) {
+    localStorage.removeItem(currentUser);
+    currentUser = null;
+
+    if (!sessionToken || isLoggedIn()) {
         forumContainer.classList.add("hidden");
         showModal(loginModal);
     } else {
@@ -823,5 +826,29 @@ async function loadChatHistory(userId) {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     } catch (error) {
         console.error("Error loading chat history:", error);
+    }
+}
+
+
+// Function to authenticate session
+async function isLoggedIn() {
+    try {
+        const response = await fetchWithAuth(`${API_BASE_URL}/auth`);
+        
+        // Check if the response is okay
+        if (response.ok) {
+            const data = await response.json();
+            userID = data.userID;
+            localStorage.setItem('currentUser', userID)
+            return true;
+        } else {
+            localStorage.clear()
+            sessionToken = null
+            currentUser = null
+            return false;
+        }
+    } catch (error) {
+        console.error('Error authenticating session:', error);
+        return false
     }
 }

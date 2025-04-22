@@ -53,6 +53,10 @@ type SessionResponse struct {
 	UserID       string `json:"user_id"`
 }
 
+type UserList struct {
+	UserID       string `json:"user_id"`
+}
+
 type ErrorResponse struct {
 	Error string `json:"error"`
 }

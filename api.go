@@ -691,3 +691,20 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	}
 	sendJSON(w, http.StatusOK, users)
 }
+
+func handleAuth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+
+	userID, ok := authenticate(w, r)
+	if !ok {
+		return
+	}
+
+	var response UserList
+	response.UserID = userID
+
+	sendJSON(w, http.StatusOK, response)
+}
