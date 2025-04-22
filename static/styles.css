@@ -37,6 +37,12 @@ body {
     flex-direction: column;
 }
 
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
 .hidden {
     display: none !important;
 }
@@ -392,23 +398,15 @@ body {
 }
 
 /* ===== Forum Layout ===== */
-main {
+.forum-container {
     flex: 1;
     display: flex;
-    justify-content: center;
-}
-
-.forum-container {
-    display: flex;
     gap: var(--spacing-md);
-    margin: var(--spacing-lg);
-    max-width: 1200px;
-    width: 100%;
-    max-height: calc(100vh - 240px);
+    margin: var(--spacing-md);
 }
 
 .category-column {
-    flex: 3;
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
@@ -418,8 +416,6 @@ main {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    overflow-y: auto;
-    max-height: calc(100vh - 280px);
 }
 
 .posts-container::-webkit-scrollbar,
@@ -505,16 +501,13 @@ main {
 
 /* ===== Chat Sidebar ===== */
 .chat-sidebar {
-    flex: 1;
+    width: 300px;
+    min-width: 300px;
     background-color: var(--bg-light);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
-    min-width: 280px;
-    max-width: 320px;
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100vh - 200px);
+    padding: var(--spacing-md);
+    height: fit-content;
 }
 
 .chat-sidebar h4 {
@@ -760,7 +753,6 @@ main {
 
 /* ===== Footer ===== */
 .main-footer {
-    flex-shrink: 0;
     background-color: var(--bg-light);
     border-top: 1px solid var(--border-light);
     padding: var(--spacing-md) var(--spacing-lg);
@@ -771,6 +763,8 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    gap: var(--spacing-sm);
 }
 
 .creator-links {
@@ -800,8 +794,114 @@ main {
 @media (max-width: 768px) {
     .forum-container {
         flex-direction: column;
-        margin: var(--spacing-md);
+        margin: var(--spacing-sm);
     }
+
+    .category-column {
+        width: 100%;
+        order: 1;
+    }
+
+    .chat-sidebar {
+        width: 100%;
+        min-width: auto;
+        order: 2;
+        margin-top: var(--spacing-md);
+    }
+
+    .posts-container {
+        overflow: visible;
+    }
+
+    .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 16px;
+    }
+
+    .tabs {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .modal-content {
+        max-width: 90%;
+        padding: 16px;
+    }
+
+    .chat-modal-content {
+        height: 90vh;
+        max-width: 95%;
+    }
+
+    .chat-input {
+        padding: 10px;
+    }
+}
+@media (max-width: 480px) {
+    .modal-content {
+        padding: 12px;
+    }
+
+    .main-header {
+        padding: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .category-header h3 {
+        font-size: 1rem;
+    }
+
+    .message-content {
+        font-size: 0.9rem;
+    }
+
+    .comment-date,
+    .message-time {
+        font-size: 0.75rem;
+    }
+
+    .comment-author,
+    .user-name {
+        font-size: 0.9rem;
+    }
+
+    .tab {
+        font-size: 0.9rem;
+    }
+
+    .user-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-creators {
+        flex-direction: column; 
+        align-items: flex-start;
+        text-align: left;
+        padding: 10px;
+    }
+
+    .creator-links {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .creator-links a {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .main-footer {
+        padding: 10px;
+    }
+}
 
     .category-column,
     .chat-sidebar {
