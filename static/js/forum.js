@@ -18,6 +18,7 @@ const createPostModal = document.getElementById("create-post-modal");
 const commentsModal = document.getElementById("comments-modal");
 const chatModal = document.getElementById("chat-modal");
 const postsContainer = document.querySelector(".posts-container");
+const chatSidebar = document.querySelector(".chat-sidebar");
 const onlineUsersContainer = document.querySelector(".online-users");
 const authInfo = document.getElementById("auth-info");
 const logoutBtn = document.getElementById("logout-btn");
@@ -35,13 +36,17 @@ let typingTimeout = null;
 let usersList = [];
 let newMessages = new Set();
 
+let lastScrollTop = 0; // helper to check scroll direction
+
 // Utility Functions
 function showModal(modal) {
     modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden"; 
 }
 
 function hideModal(modal) {
     modal.classList.add("hidden");
+    document.body.style.overflow = "";
 }
 
 function fetchWithAuth(url, options = {}) {
@@ -119,14 +124,34 @@ function handleIncomingMessage(msg) {
 }
 
 // Handle typing indicator
+// type-in-progress
 function handleTypingIndicator(msg) {
     if (msg.sender_id === currentChatUser && msg.receiver_id === currentUser) {
         const typingIndicator = chatMessages.querySelector(".typing-indicator");
         if (!typingIndicator) {
             const indicator = document.createElement("div");
             indicator.className = "typing-indicator";
-            indicator.textContent = `${msg.sender_id} is typing...`;
             chatMessages.appendChild(indicator);
+
+            const indicatorText = document.createElement("div");
+            indicatorText.className = "typing-indicator-text";
+            indicatorText.textContent = `${msg.sender_id} is typing `;
+            indicator.appendChild(indicatorText);
+
+            const ticontainer = document.createElement("div");
+            ticontainer.className = "ticontainer"
+            indicator.appendChild(ticontainer);
+
+            const tiblock = document.createElement("div");
+            tiblock.className = "tiblock"
+            ticontainer.appendChild(tiblock);
+
+            for (let i = 0; i < 3; i++) {
+                const tidot = document.createElement("div");
+                tidot.className = "tidot"
+                tiblock.appendChild(tidot);
+            }
+
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
         clearTimeout(typingTimeout);
@@ -142,18 +167,18 @@ function handleUserStatus(msg) {
     const userIndex = usersList.findIndex(u => u.id === msg.user_id);
 
     if (msg.online && userIndex === -1) {
-        // Добавляем нового онлайн пользователя
+        // Add new online user
         usersList.push({
             id: msg.user_id,
             online: true,
             lastMessageTime: null
         });
     } else if (userIndex !== -1) {
-        // Обновляем статус существующего пользователя
+        // Refresh statu of the existing user
         usersList[userIndex].online = msg.online;
     }
 
-    // Обновляем статус в окне чата если оно открыто для этого пользователя
+    // Refresh status in chat modal (if it's open)
     if (currentChatUser === msg.user_id && !chatModal.classList.contains("hidden")) {
         const statusEl = chatModal.querySelector(".user-status");
         statusEl.textContent = msg.online ? "Online" : "Offline";
@@ -280,7 +305,7 @@ async function openChatModal(userID) {
 async function loadMessages(userID, prepend = false) {
     if (isLoadingMessages) return;
     isLoadingMessages = true;
-
+    const toScroll = chatMessages.scrollHeight;
     const response = await fetchWithAuth(
         `${API_BASE_URL}/messages?other_user_id=${userID}&offset=${messagesOffset}`
     );
@@ -294,9 +319,9 @@ async function loadMessages(userID, prepend = false) {
         messages.reverse().forEach(msg => appendMessage(msg, prepend));
         messagesOffset += messages.length;
     }
-
+    
     if (prepend && messages !== null && messages.length > 0) {
-        chatMessages.scrollTop = chatMessages.firstChild.offsetHeight;
+        chatMessages.scrollTop = chatMessages.scrollHeight - toScroll;
     } else if (!prepend) {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
@@ -306,11 +331,11 @@ async function loadMessages(userID, prepend = false) {
 
 // Append message to chat
 function appendMessage(msg, prepend = false) {
+
     const isOwn = msg.sender_id === currentUser;
     const messageElement = document.createElement("div");
     messageElement.className = `message ${isOwn ? 'sent' : 'received'}`;
 
-    // Форматируем дату и время
     const messageDate = new Date(msg.timestamp);
     const formattedDateTime = messageDate.toLocaleString(locale);
 
@@ -335,15 +360,18 @@ function appendMessage(msg, prepend = false) {
             chatMessages.insertBefore(messageElement, indicator);
         }
     }
-    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // Scroll handler for loading more messages
 chatMessages.addEventListener("scroll", throttle(() => {
-    if (chatMessages.scrollTop < 50 && currentChatUser) {
+    const currentScrollTop = chatMessages.scrollTop;
+
+    if (chatMessages.scrollTop < 200 && currentScrollTop < lastScrollTop && currentChatUser) {
         loadMessages(currentChatUser, true);
     }
-}, 300));
+
+    lastScrollTop = currentScrollTop;
+}, 100));
 
 // Send message
 sendMessageBtn.addEventListener("click", () => {
@@ -357,10 +385,7 @@ sendMessageBtn.addEventListener("click", () => {
         content: content,
     };
 
-    // Отправляем через WebSocket
     ws.send(JSON.stringify(message));
-
-    // Очищаем поле ввода
     messageInput.value = "";
 });
 
@@ -372,6 +397,8 @@ messageInput.addEventListener("keypress", (e) => {
     }
 });
 
+
+
 // Send typing indicator
 messageInput.addEventListener("input", throttle(() => {
     if (currentChatUser) {
@@ -380,18 +407,19 @@ messageInput.addEventListener("input", throttle(() => {
             receiver_id: currentChatUser
         }));
     }
-}, 300));
+}, 250));
 
 // Check Authentication on Page Load
 document.addEventListener("DOMContentLoaded", async () => {
-    localStorage.removeItem(currentUser);
-    currentUser = null;
 
-    if (!sessionToken || isLoggedIn()) {
+    const authorized = await checkLogin();
+
+    if (!authorized) {
         forumContainer.classList.add("hidden");
         showModal(loginModal);
     } else {
         forumContainer.classList.remove("hidden");
+        chatSidebar.classList.remove("hidden");
         fetchUnreadMessages();
         updateAuthUI();
         fetchPosts();
@@ -432,15 +460,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 function updateAuthUI() {
     if (sessionToken) {
         authInfo.classList.remove("hidden");
+        forumContainer.classList.remove("hidden");
+        loginModal.classList.add("hidden");
+        registerModal.classList.add("hidden");
+
         authInfo.innerHTML = `
             <span class="user-welcome">Welcome, ${currentUser}</span>
             <button id="logout-btn" class="btn btn-primary">Log out</button>
         `;
+
         document.getElementById("logout-btn").addEventListener("click", () => {
             sessionToken = null;
             currentUser = null;
-            localStorage.removeItem("sessionToken");
-            localStorage.removeItem("currentUser");
+            localStorage.clear();
             postsContainer.innerHTML = "";
             onlineUsersContainer.innerHTML = "";
             forumContainer.classList.add("hidden");
@@ -453,9 +485,7 @@ function updateAuthUI() {
             hideModal(registerModal);
             if (ws) ws.close();
         });
-        forumContainer.classList.remove("hidden");
-        loginModal.classList.add("hidden");
-        registerModal.classList.add("hidden");
+
     } else {
         authInfo.classList.add("hidden");
         forumContainer.classList.add("hidden");
@@ -831,15 +861,16 @@ async function loadChatHistory(userId) {
 
 
 // Function to authenticate session
-async function isLoggedIn() {
+async function checkLogin() {
     try {
         const response = await fetchWithAuth(`${API_BASE_URL}/auth`);
-        
+
         // Check if the response is okay
         if (response.ok) {
             const data = await response.json();
-            userID = data.userID;
+            userID = data.user_id;
             localStorage.setItem('currentUser', userID)
+            currentUser = userID;
             return true;
         } else {
             localStorage.clear()

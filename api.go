@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -195,6 +196,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			sendError(w, http.StatusBadRequest, "Content is required")
 			return
 		}
+		
+		log.Println(req.Content)
 
 		result, err := db.Exec(`
                 INSERT INTO posts (authorID, title, content, parent_id)
