@@ -48,7 +48,7 @@ main {
 }
 
 /* ===== Header ===== */
-.main-header {
+ .main-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -56,7 +56,7 @@ main {
     background-color: var(--bg-light);
     border-bottom: 1px solid var(--border-light);
     box-shadow: var(--shadow);
-}
+}  
 
 .logo {
     font-size: 1.5rem;
@@ -66,6 +66,21 @@ main {
 }
 
 /* ===== Buttons ===== */
+.close-btn {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: var(--primary-color);
+}
+
  .btn {
     flex-direction: column; 
     gap: var(--spacing-sm);
@@ -127,43 +142,17 @@ main {
     position: relative;
 }
 
-.modal-content {
-    width: 95%;
-    padding: var(--spacing-sm);
-}
-/* Стили для текста и ссылок переключения между окнами */
-.modal-content p {
-    margin-top: 15px;
-    text-align: left;
-    font-size: 0.95rem;
-    color: rgb(51, 51, 51);
-}
-
-.switch-modal {
+/* Styles for links to switch between windows */
+ .switch-modal {
     color: rgb(230, 145, 110);
     cursor: pointer;
     font-size: 0.95rem;
-    text-decoration: underline;  /* Добавили подчеркивание */
-    transition: color 0.2s;
-}
+    text-decoration: underline;  /* Added an underscore */
+    transition: color 0.2s; 
+ }
 
 .switch-modal:hover {
     color: rgb(210, 125, 90);
-}
-
-.close-btn {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    font-size: 1.8rem;
-    font-weight: 300;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: color 0.2s;
-}
-
-.close-btn:hover {
-    color: var(--primary-color);
 }
 
 /* Modal Form Elements */
@@ -188,6 +177,7 @@ main {
     outline: none;
     border-color: var(--primary-color);
 }
+
 /* Comments Modal */
 #comments-modal .post-header {
     margin: var(--spacing-sm);
@@ -308,13 +298,6 @@ main {
     gap: var(--spacing-sm);
 } 
 
-#comments-modal .add-comment button {
-    align-self: flex-end;
-    padding: 10px 20px;
-    font-weight: 500;
-    border-radius: var(--radius);
-} 
-
 #comments-modal .add-comment textarea {
     min-height: 80px;
     padding: var(--spacing-sm);
@@ -329,7 +312,6 @@ main {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(240, 140, 90, 0.1);
 }
-
 
 /* ===== Tags ===== */
 .tags {
@@ -587,23 +569,23 @@ main {
 }
 
 .user-item {
-    position: relative; /* Для позиционирования псевдоэлемента */
+    position: relative; /* To position the pseudo element */
     display: inline-block;
     cursor: pointer;
 }
 
 .user-item:hover::after {
-    content: attr(last-message-time); /* Текст из атрибута data-tooltip */
+    content: attr(last-message-time); /* Text from data-tooltip attribute */
     position: absolute;
-    top: 45px; /* Положение над элементом */
+    top: 45px; /* Position over element */
     left: 50%;
-    transform: translateX(-50%); /* Центрирование по горизонтали */
+    transform: translateX(-50%); /* Horizontal centring */
     background: #808080;
     color: white;
     padding: 5px 10px;
     border-radius: 4px;
     font-size: 14px;
-    white-space: nowrap; /* Текст в одну строку */
+    white-space: nowrap; /* Single line text */
     z-index: 1000;
   }
 
@@ -651,7 +633,7 @@ main {
 
 .user-status {
     font-size: 0.8rem;
-    margin-left: 40px; /* Отступ слева для выравнивания под именем */
+    margin-left: 40px; /* Left indentation for alignment under the name */
 }
 
 .user-status.online {
@@ -839,6 +821,7 @@ main {
         padding: 10px;
     }
 }
+
 @media (max-width: 480px) {
     .modal-content {
         padding: 12px;
@@ -916,7 +899,7 @@ main {
     #comments-modal .comments-container {
         padding: var(--spacing-sm);
     }
-}
+
 
 .user-welcome {
     color: var(--text-dark);
@@ -929,9 +912,6 @@ main {
     align-items: center;
     gap: var(--spacing-md);
 }
-
-/* styles.css */
-/* Add to existing file */
 
 /* New message notification */
 .new-message-icon {
