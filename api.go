@@ -14,6 +14,8 @@ import (
 
 // Authentication Handler
 func handleLogin(w http.ResponseWriter, r *http.Request) {
+	RemoveExpiredSessions()
+
 	if r.Method != http.MethodPost {
 		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
 		return
@@ -599,6 +601,7 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleAuth(w http.ResponseWriter, r *http.Request) {
+
 	if r.Method != http.MethodGet {
 		sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
 		return
