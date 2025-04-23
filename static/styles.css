@@ -145,21 +145,7 @@ main {
     overflow-y: auto;
 }
 
-<<<<<<< HEAD
-/* Styles for links to switch between windows */
- .switch-modal {
-=======
-
-/* Стили для текста и ссылок переключения между окнами */
-.modal-content p {
-    margin-top: 15px;
-    text-align: left;
-    font-size: 0.95rem;
-    color: rgb(51, 51, 51);
-}
-
 .switch-modal {
->>>>>>> main
     color: rgb(230, 145, 110);
     cursor: pointer;
     font-size: 0.95rem;
@@ -915,7 +901,7 @@ main {
     #comments-modal .comments-container {
         padding: var(--spacing-sm);
     }
-
+}
 
 .user-welcome {
     color: var(--text-dark);
