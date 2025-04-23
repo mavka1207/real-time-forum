@@ -1,6 +1,6 @@
 # Real-Time Forum
 
-A modern real-time forum application built with Go, WebSocket, and vanilla JavaScript. This single-page application enables real-time communication between users through posts, comments, and private messaging.
+A real-time forum application built with Go, WebSocket, and vanilla JavaScript. This single-page application enables real-time communication between users through posts, comments, and private messaging.
 
 ## Features
 
@@ -14,8 +14,6 @@ A modern real-time forum application built with Go, WebSocket, and vanilla JavaS
 - Create and view posts
 - Categorize posts
 - Comment on posts
-- Real-time post feed
-- Dynamic comment loading
 
 ### Real-Time Chat
 - Private messaging between users
@@ -31,26 +29,19 @@ A modern real-time forum application built with Go, WebSocket, and vanilla JavaS
 - **Go** - Server-side logic
 - **SQLite** - Data storage
 - **WebSocket** - Real-time communication
-- **Gorilla WebSocket** - WebSocket implementation
-- **bcrypt** - Password hashing
-- **UUID** - Session management
 
 ### Frontend
 - **Vanilla JavaScript** - Client-side logic
-- **HTML5** - Structure
-- **CSS3** - Styling
+- **HTML** - Structure
+- **CSS** - Styling
 - **WebSocket API** - Real-time client-server communication
 
-## Project Structure
-
-# real-time-forum
-Project 2 for JS curriculum (Grit:lab)
 
 ## Getting Started
 
 1. Clone the repository:
 bash
-git clone https://github.com/yourusername/real-time-forum.git
+git clone https://01.gritlab.ax/git/kovsiien/real-time-forum.git
 
 
 2. Install dependencies:
@@ -68,26 +59,6 @@ go run .
 http://localhost:8080
 
 
-## Features in Detail
-
-### User Authentication
-- Registration with validation
-- Secure password storage
-- Session-based authentication
-- Auto-logout on session expiry
-
-### Post Management
-- Create posts with categories
-- View posts in feed
-- Comment system
-- Category filtering
-
-### Real-Time Chat
-- Private messaging
-- Online status updates
-- Message history
-- Real-time notifications
-- Last message sorting
 
 ## Contributors
 - [Oleg Balandin](https://github.com/olegamobile)
