@@ -1,4 +1,3 @@
-// websocket.go
 package main
 
 import (

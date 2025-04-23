@@ -45,14 +45,21 @@ git clone https://01.gritlab.ax/git/kovsiien/real-time-forum.git
 
 
 2. Install dependencies:
-bash
+```bash
 go mod download
-
+```
 
 3. Run the server:
-bash
+```bash
 go run .
+```
 
+or if you want to fill in test data run with argument "fill":
+```bash
+go run . fill
+```
+
+in this case test users "user01" - "user09" are created with password "1"
 
 4. Access the application:
 

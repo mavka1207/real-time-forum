@@ -18,18 +18,10 @@ func InitDB() *sql.DB {
 		log.Fatal(err)
 
 	}
-	// db.SetMaxOpenConns(1)
-	// db.SetMaxIdleConns(1)
-	// db.SetConnMaxIdleTime(1 * time.Second)
-
-	// _, err = db.Exec("PRAGMA journal_mode=WAL;")
-	// if err != nil {
-	// 	log.Println("Failed to enable WAL mode:", err)
-	// }
 	return db
 }
 
-// removeExpiredSessions deletes all expired sessions, runs with dataCleanup()
+// removeExpiredSessions deletes all expired sessions
 func RemoveExpiredSessions() {
 	_, err := db.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
 	if err != nil {
@@ -183,9 +175,10 @@ func fillData(DB *sql.DB) error {
 			fmt.Sprintf("user%02d@example.com", i),
 			fmt.Sprintf("First%02d", i),
 			fmt.Sprintf("Last%02d", i),
-			rand.Intn(2),
+			0,
 			"$2a$10$HwmZAn5zbA0/F5j.AM9uFuBiOJggzjJCUN5IzflhzpWRhmLUbPG7q",
 		)
+		// hash for password = 1
 		if err != nil {
 			return err
 		}
