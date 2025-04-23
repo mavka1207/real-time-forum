@@ -298,97 +298,6 @@ func handlePostByID(w http.ResponseWriter, r *http.Request, postID int, userID s
 		return
 	}
 
-	if r.Method == http.MethodPut {
-		var authorID string
-		err := db.QueryRow("SELECT authorID FROM posts WHERE id = ?", postID).Scan(&authorID)
-		if err == sql.ErrNoRows {
-			sendError(w, http.StatusNotFound, "Post not found")
-			return
-		}
-		if err != nil {
-			logError(err)
-			sendError(w, http.StatusInternalServerError, "Database error")
-			return
-		}
-		if authorID != userID {
-			sendError(w, http.StatusForbidden, "Not authorized to edit this post")
-			return
-		}
-
-		var req PostRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			sendError(w, http.StatusBadRequest, "Invalid request body")
-			return
-		}
-
-		_, err = db.Exec(`
-				UPDATE posts
-				SET title = ?, content = ?
-				WHERE id = ?`,
-			req.Title, req.Content, postID)
-		if err != nil {
-			logError(err)
-			sendError(w, http.StatusInternalServerError, "Failed to update post")
-			return
-		}
-
-		// Update categories
-		_, err = db.Exec("DELETE FROM posts_categories WHERE post_id = ?", postID)
-		if err != nil {
-			logError(err)
-		}
-		for _, catID := range req.CategoryIDs {
-			_, err = db.Exec(`
-					INSERT INTO posts_categories (post_id, category_id)
-					VALUES (?, ?)`,
-				postID, catID)
-			if err != nil {
-				logError(err)
-			}
-		}
-
-		var p Post
-		err = db.QueryRow(`
-				SELECT id, authorID, title, content, created_at, parent_id
-				FROM posts
-				WHERE id = ?`, postID).Scan(&p.ID, &p.AuthorID, &p.Title, &p.Content, &p.CreatedAt, &p.ParentID)
-		if err != nil {
-			logError(err)
-			sendError(w, http.StatusInternalServerError, "Database error")
-			return
-		}
-		p.Categories = getCategoriesForPost(p.ID)
-		sendJSON(w, http.StatusOK, p)
-		return
-	}
-
-	if r.Method == http.MethodDelete {
-		var authorID string
-		err := db.QueryRow("SELECT authorID FROM posts WHERE id = ?", postID).Scan(&authorID)
-		if err == sql.ErrNoRows {
-			sendError(w, http.StatusNotFound, "Post not found")
-			return
-		}
-		if err != nil {
-			logError(err)
-			sendError(w, http.StatusInternalServerError, "Database error")
-			return
-		}
-		if authorID != userID {
-			sendError(w, http.StatusForbidden, "Not authorized to delete this post")
-			return
-		}
-
-		_, err = db.Exec("DELETE FROM posts WHERE id = ?", postID)
-		if err != nil {
-			logError(err)
-			sendError(w, http.StatusInternalServerError, "Failed to delete post")
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
-		return
-	}
-
 	sendError(w, http.StatusMethodNotAllowed, "Method not allowed")
 }
 
@@ -519,9 +428,6 @@ func handlePostsByCategoryID(w http.ResponseWriter, r *http.Request) {
 	}
 	sendJSON(w, http.StatusOK, posts)
 }
-
-// api.go
-// Add to existing file
 
 func handleMessages(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {

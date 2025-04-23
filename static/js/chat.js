@@ -64,45 +64,6 @@ function handleIncomingMessage(msg) {
     updateUserLastMessageTime(msg.sender_id, msg.receiver_id, msg.timestamp);
 }
 
-// Handle typing indicator
-// type-in-progress
-function handleTypingIndicator(msg) {
-    if (msg.sender_id === currentChatUser && msg.receiver_id === currentUser) {
-        const typingIndicator = chatMessages.querySelector(".typing-indicator");
-        if (!typingIndicator) {
-            const indicator = document.createElement("div");
-            indicator.className = "typing-indicator";
-            chatMessages.appendChild(indicator);
-
-            const indicatorText = document.createElement("div");
-            indicatorText.className = "typing-indicator-text";
-            indicatorText.textContent = `${msg.sender_id} is typing `;
-            indicator.appendChild(indicatorText);
-
-            const ticontainer = document.createElement("div");
-            ticontainer.className = "ticontainer"
-            indicator.appendChild(ticontainer);
-
-            const tiblock = document.createElement("div");
-            tiblock.className = "tiblock"
-            ticontainer.appendChild(tiblock);
-
-            for (let i = 0; i < 3; i++) {
-                const tidot = document.createElement("div");
-                tidot.className = "tidot"
-                tiblock.appendChild(tidot);
-            }
-
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-        clearTimeout(typingTimeout);
-        typingTimeout = setTimeout(() => {
-            const indicator = chatMessages.querySelector(".typing-indicator");
-            if (indicator) indicator.remove();
-        }, 2000);
-    }
-}
-
 // Handle user status updates
 function handleUserStatus(msg) {
     const userIndex = usersList.findIndex(u => u.id === msg.user_id);
@@ -218,7 +179,6 @@ function updateOnlineUsers() {
     });
 }
 
-
 // Load messages with pagination
 async function loadMessages(userID, prepend = false) {
     if (isLoadingMessages) return;
@@ -278,6 +238,8 @@ function appendMessage(msg, prepend = false) {
             chatMessages.insertBefore(messageElement, indicator);
         }
     }
+     // Scroll to bottom
+     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // Scroll handler for loading more messages
@@ -315,8 +277,6 @@ messageInput.addEventListener("keypress", (e) => {
     }
 });
 
-
-
 // Send typing indicator
 messageInput.addEventListener("input", throttle(() => {
     if (currentChatUser) {
@@ -326,7 +286,6 @@ messageInput.addEventListener("input", throttle(() => {
         }));
     }
 }, 250));
-
 
 // Fetch unread messages and fill the set
 async function fetchUnreadMessages() {
@@ -341,7 +300,6 @@ async function fetchUnreadMessages() {
         idList.forEach(element => newMessages.add(element.receiver_id))
     }
 }
-
 
 // Load chat history
 async function loadChatHistory(userId) {
@@ -362,3 +320,43 @@ async function loadChatHistory(userId) {
     }
 }
 
+
+// -------------------
+// type-in-progress
+// Handle typing indicator
+function handleTypingIndicator(msg) {
+    if (msg.sender_id === currentChatUser && msg.receiver_id === currentUser) {
+        const typingIndicator = chatMessages.querySelector(".typing-indicator");
+        if (!typingIndicator) {
+            const indicator = document.createElement("div");
+            indicator.className = "typing-indicator";
+            chatMessages.appendChild(indicator);
+
+            const indicatorText = document.createElement("div");
+            indicatorText.className = "typing-indicator-text";
+            indicatorText.textContent = `${msg.sender_id} is typing `;
+            indicator.appendChild(indicatorText);
+
+            const ticontainer = document.createElement("div");
+            ticontainer.className = "ticontainer"
+            indicator.appendChild(ticontainer);
+
+            const tiblock = document.createElement("div");
+            tiblock.className = "tiblock"
+            ticontainer.appendChild(tiblock);
+
+            for (let i = 0; i < 3; i++) {
+                const tidot = document.createElement("div");
+                tidot.className = "tidot"
+                tiblock.appendChild(tidot);
+            }
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            const indicator = chatMessages.querySelector(".typing-indicator");
+            if (indicator) indicator.remove();
+        }, 2000);
+    }
+}

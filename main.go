@@ -25,38 +25,29 @@ func main() {
 		}
 	}
 
-	// Set all users to offline on startup
-	_, err := db.Exec("UPDATE users SET is_online = 0")
-	if err != nil {
-		log.Fatal("Failed to set users offline:", err)
-	}
-
-	mux := http.NewServeMux()
+	SetOffline()
+	RemoveExpiredSessions()
 
 	// Public endpoints
-	mux.HandleFunc("/login", handleLogin)
-	mux.HandleFunc("/register", handleRegister)
+	http.HandleFunc("/login", handleLogin)
+	http.HandleFunc("/register", handleRegister)
 
 	// Protected endpoints
-	mux.HandleFunc("/posts", handlePosts)
-	mux.HandleFunc("/posts/", handlePostOrComments)
-	mux.HandleFunc("/categories", handleCategories)
-	mux.HandleFunc("/categories/", handlePostsByCategoryID)
-	mux.HandleFunc("/messages", handleMessages)
-	mux.HandleFunc("/unreadmessages", handleUnreadMessages)
-	mux.HandleFunc("/lastmessage", handleLastMessage)
-	mux.HandleFunc("/users", handleUsers)
-	mux.HandleFunc("/auth", handleAuth)
-	mux.HandleFunc("/ws", handleConnections)
+	http.HandleFunc("/posts", handlePosts)
+	http.HandleFunc("/posts/", handlePostOrComments)
+	http.HandleFunc("/categories", handleCategories)
+	http.HandleFunc("/categories/", handlePostsByCategoryID)
+	http.HandleFunc("/messages", handleMessages)
+	http.HandleFunc("/unreadmessages", handleUnreadMessages)
+	http.HandleFunc("/lastmessage", handleLastMessage)
+	http.HandleFunc("/users", handleUsers)
+	http.HandleFunc("/auth", handleAuth)
+	http.HandleFunc("/ws", handleConnections)
 
 	// Serve static files
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
 			http.ServeFile(w, r, "static/index.html")
-			return
-		}
-		if r.URL.Path == "/test.html" {
-			http.ServeFile(w, r, "static/test.html")
 			return
 		}
 		if r.URL.Path == "/favicon.ico" {
@@ -69,7 +60,7 @@ func main() {
 	go handleWSMessages()
 
 	log.Println("Server starting on http://localhost:8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(":8080", nil); err != nil {
 		log.Fatal("Server failed to start:", err)
 	}
 }

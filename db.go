@@ -37,7 +37,13 @@ func RemoveExpiredSessions() {
 	}
 }
 
-
+// Set all users to offline on startup
+func SetOffline() {
+	_, err := db.Exec("UPDATE users SET is_online = 0")
+	if err != nil {
+		log.Fatal("Failed to set users offline:", err)
+	}
+}
 
 func MakeTables() {
 
