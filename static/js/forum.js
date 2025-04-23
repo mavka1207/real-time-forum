@@ -554,6 +554,7 @@ document.getElementById("login-confirm-btn").addEventListener("click", async () 
             localStorage.setItem("currentUser", currentUser);
             hideModal(loginModal);
             forumContainer.classList.remove("hidden");
+            chatSidebar.classList.remove("hidden");
             updateAuthUI();
             fetchPosts();
             fetchUnreadMessages();
